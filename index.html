@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servora – Life made easier, one service at a time</title>
+  <meta name="description" content="Browse everyday services, compare duration and price, and find a time slot that works for you.">
+  <meta name="theme-color" content="#14243A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314243A'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23E87C68'/%3E%3Cpath d='M9 23h14' stroke='%23FAF6EF' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+(function(){var d=document.documentElement;d.classList.add("js");var rm=false;
+try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+if(!rm){d.classList.add("fx");
+try{if(sessionStorage.getItem("servora-leaving")){d.classList.add("is-entering");sessionStorage.removeItem("servora-leaving")}
+else if(!sessionStorage.getItem("servora-seen")){d.classList.add("is-intro")}}catch(e){}
+setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro","is-entering")}},4500)}})();
+</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body data-page="home">
+  <div class="curtain" aria-hidden="true"><span class="curtain-logo">servora<span>.</span></span><span class="curtain-bar"></span></div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="Servora, home">servora<span>.</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
+      <nav aria-label="Main">
+        <ul class="nav-list" id="site-nav">
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="nav-cta"><a href="contact.html">Contact us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero grain" aria-labelledby="hero-title">
+      <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span><span class="shape dot s3"></span></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow" data-reveal>Everyday life, simplified</span>
+          <h1 id="hero-title" data-split>Life made easier, <em>one service at a time.</em></h1>
+          <p class="lede" data-reveal data-delay="500">Discover convenient services and find a time that works for you. Every listing shows exactly how long it takes, what it costs and when it&rsquo;s next free.</p>
+          <div class="hero-actions" data-reveal data-delay="650">
+            <a class="btn btn-primary" href="services.html">Explore services <span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-ghost" href="about.html">How Servora works</a>
+          </div>
+          <form class="hero-search" action="services.html" method="get" role="search" aria-label="Search services" data-transition data-reveal data-delay="800">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <label class="visually-hidden" for="hero-q">Search services by name or reference</label>
+            <input type="search" id="hero-q" name="q" placeholder="Try &ldquo;Sample C&rdquo; or 0012" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+          <div class="hero-quick" data-reveal data-delay="900">
+            <span>Popular:</span>
+            <a href="services.html?slot=09:00">Mornings 09:00</a>
+            <a href="services.html?dur=quick">Under 30 min</a>
+            <a href="services.html?sort=price-asc">Lowest price</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="layer" data-parallax="-0.07">
+            <span class="orb depth" data-depth="-20" style="--i:0"></span>
+            <span class="orb small depth" data-depth="16" style="--i:1"></span>
+            <svg class="dial depth" data-depth="6" viewBox="0 0 400 400" focusable="false">
+            <circle class="face" cx="200" cy="200" r="196"/><circle class="rim" cx="200" cy="200" r="184"/>
+            <line class="tick major" x1="200.0" y1="34.0" x2="200.0" y2="18.0"/><line class="tick" x1="218.0" y1="28.9" x2="219.0" y2="19.0"/><line class="tick" x1="235.8" y1="31.8" x2="237.8" y2="22.0"/><line class="tick" x1="253.2" y1="36.4" x2="256.2" y2="26.9"/><line class="tick" x1="270.0" y1="42.9" x2="274.0" y2="33.7"/><line class="tick major" x1="283.0" y1="56.2" x2="291.0" y2="42.4"/><line class="tick" x1="301.1" y1="60.8" x2="307.0" y2="52.8"/><line class="tick" x1="315.1" y1="72.2" x2="321.8" y2="64.7"/><line class="tick" x1="327.8" y1="84.9" x2="335.3" y2="78.2"/><line class="tick" x1="339.2" y1="98.9" x2="347.2" y2="93.0"/><line class="tick major" x1="343.8" y1="117.0" x2="357.6" y2="109.0"/><line class="tick" x1="357.1" y1="130.0" x2="366.3" y2="126.0"/><line class="tick" x1="363.6" y1="146.8" x2="373.1" y2="143.8"/><line class="tick" x1="368.2" y1="164.2" x2="378.0" y2="162.2"/><line class="tick" x1="371.1" y1="182.0" x2="381.0" y2="181.0"/><line class="tick major" x1="366.0" y1="200.0" x2="382.0" y2="200.0"/><line class="tick" x1="371.1" y1="218.0" x2="381.0" y2="219.0"/><line class="tick" x1="368.2" y1="235.8" x2="378.0" y2="237.8"/><line class="tick" x1="363.6" y1="253.2" x2="373.1" y2="256.2"/><line class="tick" x1="357.1" y1="270.0" x2="366.3" y2="274.0"/><line class="tick major" x1="343.8" y1="283.0" x2="357.6" y2="291.0"/><line class="tick" x1="339.2" y1="301.1" x2="347.2" y2="307.0"/><line class="tick" x1="327.8" y1="315.1" x2="335.3" y2="321.8"/><line class="tick" x1="315.1" y1="327.8" x2="321.8" y2="335.3"/><line class="tick" x1="301.1" y1="339.2" x2="307.0" y2="347.2"/><line class="tick major" x1="283.0" y1="343.8" x2="291.0" y2="357.6"/><line class="tick" x1="270.0" y1="357.1" x2="274.0" y2="366.3"/><line class="tick" x1="253.2" y1="363.6" x2="256.2" y2="373.1"/><line class="tick" x1="235.8" y1="368.2" x2="237.8" y2="378.0"/><line class="tick" x1="218.0" y1="371.1" x2="219.0" y2="381.0"/><line class="tick major" x1="200.0" y1="366.0" x2="200.0" y2="382.0"/><line class="tick" x1="182.0" y1="371.1" x2="181.0" y2="381.0"/><line class="tick" x1="164.2" y1="368.2" x2="162.2" y2="378.0"/><line class="tick" x1="146.8" y1="363.6" x2="143.8" y2="373.1"/><line class="tick" x1="130.0" y1="357.1" x2="126.0" y2="366.3"/><line class="tick major" x1="117.0" y1="343.8" x2="109.0" y2="357.6"/><line class="tick" x1="98.9" y1="339.2" x2="93.0" y2="347.2"/><line class="tick" x1="84.9" y1="327.8" x2="78.2" y2="335.3"/><line class="tick" x1="72.2" y1="315.1" x2="64.7" y2="321.8"/><line class="tick" x1="60.8" y1="301.1" x2="52.8" y2="307.0"/><line class="tick major" x1="56.2" y1="283.0" x2="42.4" y2="291.0"/><line class="tick" x1="42.9" y1="270.0" x2="33.7" y2="274.0"/><line class="tick" x1="36.4" y1="253.2" x2="26.9" y2="256.2"/><line class="tick" x1="31.8" y1="235.8" x2="22.0" y2="237.8"/><line class="tick" x1="28.9" y1="218.0" x2="19.0" y2="219.0"/><line class="tick major" x1="34.0" y1="200.0" x2="18.0" y2="200.0"/><line class="tick" x1="28.9" y1="182.0" x2="19.0" y2="181.0"/><line class="tick" x1="31.8" y1="164.2" x2="22.0" y2="162.2"/><line class="tick" x1="36.4" y1="146.8" x2="26.9" y2="143.8"/><line class="tick" x1="42.9" y1="130.0" x2="33.7" y2="126.0"/><line class="tick major" x1="56.2" y1="117.0" x2="42.4" y2="109.0"/><line class="tick" x1="60.8" y1="98.9" x2="52.8" y2="93.0"/><line class="tick" x1="72.2" y1="84.9" x2="64.7" y2="78.2"/><line class="tick" x1="84.9" y1="72.2" x2="78.2" y2="64.7"/><line class="tick" x1="98.9" y1="60.8" x2="93.0" y2="52.8"/><line class="tick major" x1="117.0" y1="56.2" x2="109.0" y2="42.4"/><line class="tick" x1="130.0" y1="42.9" x2="126.0" y2="33.7"/><line class="tick" x1="146.8" y1="36.4" x2="143.8" y2="26.9"/><line class="tick" x1="164.2" y1="31.8" x2="162.2" y2="22.0"/><line class="tick" x1="182.0" y1="28.9" x2="181.0" y2="19.0"/><text x="200.0" y="62.0">12</text><text x="338.0" y="200.0">3</text><text x="200.0" y="338.0">6</text><text x="62.0" y="200.0">9</text><path class="arc" pathLength="100" d="M50.0 200.0 A150 150 0 1 1 344.9 238.8"/>
+            <line class="hand" x1="200" y1="200" x2="156.0" y2="123.8" stroke-width="7"/>
+            <line class="hand minute" x1="200" y1="200" x2="200" y2="82" stroke-width="4"/>
+            <circle class="pulse" cx="50.0" cy="200.0" r="9" style="--i:0"/><circle class="marker" cx="50.0" cy="200.0" r="9" style="--i:0"/><circle class="pulse" cx="125.0" cy="70.1" r="9" style="--i:1"/><circle class="marker" cx="125.0" cy="70.1" r="9" style="--i:1"/><circle class="pulse" cx="344.9" cy="238.8" r="9" style="--i:2"/><circle class="marker" cx="344.9" cy="238.8" r="9" style="--i:2"/><circle class="cap" cx="200" cy="200" r="9"/>
+          </svg>
+            <div class="slot-card c1 depth" data-depth="26" style="--i:1"><small>Next free</small><strong>09:00</strong><span>Sample C &middot; 19 min</span></div>
+            <div class="slot-card c2 is-coral depth" data-depth="-16" style="--i:2"><small>Midday</small><strong>11:00</strong><span>Sample A &middot; 84 min</span></div>
+            <div class="slot-card c3 depth" data-depth="20" style="--i:3"><small>Afternoon</small><strong>15:30</strong><span>Sample B &middot; 73 min</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group"><span>Browse</span><i></i><span>Compare</span><i></i><span>Choose a time</span><i></i><span>Sample A</span><i></i><span>Sample B</span><i></i><span>Sample C</span><i></i></div>
+        <div class="marquee-group"><span>Browse</span><i></i><span>Compare</span><i></i><span>Choose a time</span><i></i><span>Sample A</span><i></i><span>Sample B</span><i></i><span>Sample C</span><i></i></div>
+      </div>
+    </div>
+
+    <div id="home-status" class="wrap"></div>
+
+    <section class="wrap" aria-label="Servora at a glance">
+      <dl class="stats" id="home-stats" data-reveal>
+        <div class="stat"><dt>Services</dt><dd data-count="24">24</dd></div>
+        <div class="stat"><dt>Service types</dt><dd data-count="3">3</dd></div>
+        <div class="stat"><dt>Daily time slots</dt><dd data-count="3">3</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal>How it works</span>
+          <h2 id="how-title" data-split>Three steps from &ldquo;I need&rdquo; to &ldquo;it&rsquo;s sorted&rdquo;.</h2>
+        </div>
+        <ol class="steps" data-stagger>
+          <li><h3>Browse</h3><p>Search by name or reference, or filter by type, time slot, length and price.</p></li>
+          <li><h3>Compare</h3><p>Duration, price and the next free slot sit side by side on every card.</p></li>
+          <li><h3>Choose a time</h3><p>Open a service for the full picture, then get in touch about the slot you like.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section band-white" aria-labelledby="featured-title">
+      <div class="wrap">
+        <div class="section-head row">
+          <div>
+            <span class="eyebrow" data-reveal>Featured</span>
+            <h2 id="featured-title" data-split>Find the right service for you.</h2>
+          </div>
+          <a class="btn btn-ghost" href="services.html" data-reveal>See all services <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
+        <ul class="card-grid" id="featured-list" data-stagger>
+          <noscript><li>Featured services need JavaScript. <a href="services.html">Open the services page</a>.</li></noscript>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section on-dark grain" aria-labelledby="types-title" style="position:relative;isolation:isolate;overflow:hidden">
+      <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s4"></span><span class="shape dot s3"></span></div>
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal>Service types</span>
+          <h2 id="types-title" data-split>Three families, one simple way to browse.</h2>
+        </div>
+        <ul class="types" id="type-list" data-stagger style="list-style:none;padding:0;margin:0"></ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="wrap faq-wrap">
+        <div>
+          <span class="eyebrow" data-reveal>FAQ</span>
+          <h2 id="faq-title" data-split>Questions, answered.</h2>
+          <p class="lede" data-reveal>The essentials about browsing, prices, time slots and what this prototype can and can&rsquo;t do.</p>
+          <a class="btn btn-ghost" href="contact.html" data-reveal>Ask something else <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="faq" data-reveal>
+  <div class="faq-item" data-open="true">
+    <h3><button class="faq-q" type="button" id="faq-q1" aria-expanded="true" aria-controls="faq-a1"><span>How do I find a service that fits my day?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p>Open the services page and combine filters: service type, the daily time slot, a duration band (under 30, 30&ndash;60 or over 60 minutes) and a maximum price. The list updates as you go, and the active filters appear as chips you can remove one by one.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="faq-q2" aria-expanded="true" aria-controls="faq-a2"><span>What do the duration and price on each card mean?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p>Duration is in minutes. Price is shown exactly as supplied in the data; the source does not state a currency, so we show the plain number rather than guess one.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="faq-q3" aria-expanded="true" aria-controls="faq-a3"><span>Why does every service show just one time slot?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div><p>Each record in the supplied data lists a single available slot (09:00, 11:00 or 15:30). Servora shows it as given and does not invent extra times.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="faq-q4" aria-expanded="true" aria-controls="faq-a4"><span>Can I actually book a service here?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div><p>Not yet. Servora is a demonstration prototype, so nothing is reserved or charged. Use &ldquo;Ask about this service&rdquo; to open the contact form with the service pre-selected.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="faq-q5" aria-expanded="true" aria-controls="faq-a5"><span>What are Sample A, Sample B and Sample C?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p>They are the three service types in the practice dataset, kept with their original names. Sample A and B have six services each and Sample C has twelve.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="faq-q6" aria-expanded="true" aria-controls="faq-a6"><span>Is my information stored anywhere?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div><p>No. The contact form only checks your entries in your browser and never sends or saves them, so please don&rsquo;t type real personal details.</p></div></div>
+  </div>
+</div>
+      </div>
+    </section>
+
+    <section class="section cta-band band-white grain" aria-labelledby="cta-title" style="position:relative;isolation:isolate;overflow:hidden">
+      <div class="bg-shapes" aria-hidden="true"><span class="shape fill s2"></span><span class="shape dot s3"></span><span class="shape dot s6"></span></div>
+      <div class="wrap">
+        <h2 id="cta-title" data-split>Ready to find your time?</h2>
+        <p class="lede" data-reveal>Browse the full list, narrow it down in seconds and open any service for details.</p>
+        <a class="btn btn-primary" href="services.html" data-reveal data-delay="150">Explore services <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer on-dark grain">
+    <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span></div>
+    <div class="wrap">
+      <div class="footer-cta">
+        <p data-reveal>Got a question about a <em>service?</em></p>
+        <a class="btn btn-primary" href="contact.html">Contact us <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">servora<span>.</span></p>
+          <p>Everyday life, simplified. Browse services, compare lengths and prices, and find a time that works for you.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">All services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Service types</h2>
+          <ul>
+            <li><a href="services.html?type=Sample%20A">Sample A</a></li>
+            <li><a href="services.html?type=Sample%20B">Sample B</a></li>
+            <li><a href="services.html?type=Sample%20C">Sample C</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Servora is a fictional brand created for a web development internship practice task. All services, prices and times are synthetic sample data; no real bookings or payments are possible.</p>
+        <button class="to-top" type="button">Back to top <span aria-hidden="true">&uarr;</span></button>
+      </div>
+    </div>
+    <p class="footer-word" aria-hidden="true">servora<span>.</span></p>
+  </footer>
+  <aside aria-label="Quick contact"><a class="fab" href="contact.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg><span class="fab-label">Ask about a service</span></a></aside>
+  <script src="data/services.js"></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/effects.js" defer></script>
+</body>
+</html>

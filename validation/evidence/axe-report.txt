@@ -1,0 +1,27 @@
+axe-core automated scan (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice)
+
+desktop index.html: 0 violations, 49 rules passed
+desktop services.html: 0 violations, 47 rules passed
+desktop service-details.html?id=SERVICE-0001: 0 violations, 44 rules passed
+desktop about.html: 0 violations, 44 rules passed
+desktop contact.html: 0 violations, 45 rules passed
+desktop services.html?dataset=invalid: 0 violations, 49 rules passed
+desktop services.html?dataset=empty: 0 violations, 46 rules passed
+desktop service-details.html?id=SERVICE-9999: 0 violations, 40 rules passed
+mobile index.html: 0 violations, 49 rules passed
+mobile services.html: 0 violations, 45 rules passed
+mobile service-details.html?id=SERVICE-0001: 0 violations, 44 rules passed
+mobile about.html: 0 violations, 44 rules passed
+mobile contact.html: 0 violations, 45 rules passed
+mobile services.html?dataset=invalid: 0 violations, 47 rules passed
+mobile services.html?dataset=empty: 0 violations, 44 rules passed
+mobile service-details.html?id=SERVICE-9999: 0 violations, 39 rules passed
+
+-- Motion enabled (no-preference), after scrolling every section into view --
+motion desktop index.html: 0 violations, 49 rules passed
+motion desktop services.html: 0 violations, 47 rules passed
+motion desktop service-details.html?id=SERVICE-0001: 0 violations, 44 rules passed
+motion desktop about.html: 0 violations, 44 rules passed
+motion desktop contact.html: 0 violations, 45 rules passed
+motion mobile index.html: 0 violations, 49 rules passed
+motion mobile services.html: 0 violations, 45 rules passed

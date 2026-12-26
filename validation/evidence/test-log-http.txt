@@ -1,0 +1,62 @@
+Base URL: http://127.0.0.1:8765/
+
+[PASS] T01 Normal input - all 24 supplied services display correctly
+      observed: 24 cards; 0 mismatches against the CSV; counter: 'Showing 24 of 24 services'; console errors: 0
+[PASS] T01b Normal input - home page statistics and featured cards computed from data
+      observed: stats=['SERVICES 24', 'SERVICE TYPES 3', 'DAILY TIME SLOTS 3']; featured=['SERVICE-0001', 'SERVICE-0002', 'SERVICE-0003']; type counts=['6', '6', '12']
+[PASS] T02 Missing or empty input - empty array and missing data file
+      observed: empty -> 'No services are available yet  The service list is empty at the moment. Please check back soon.' (0 cards); missing -> 'Service data could not be loaded  The service list is unavailable right now. Please refresh the page; if the problem continues, contact us.' (0 cards); home(empty) -> 'No services are available yet  The service list is empty at the moment. Please check back soon.'; JS errors: 0
+[PASS] T03 Constraint violation - invalid duration, price, name and slot values
+      observed: cards=['SERVICE-0001', 'SERVICE-0002', 'SERVICE-0003']; notice='5 records were skipped'; every invalid record + field named: True; invalid detail heading='This service can’t be shown'; JS errors: 0
+[PASS] T04 Mobile screen - responsive layout (320, 375, 768, 1366 px)
+      observed: overflowing pages: none; menu toggle visible=True, hidden by default=True, opens=True (aria-expanded=true), Esc closes=True; filters collapsed=True, open on tap=True; tiny tap targets (<24px): 0
+[PASS] T05 Search, filter and sort return the correct services
+      observed: search 'Sample B' -> 6 (expected 6); search '0012' -> ['SERVICE-0012']; type=Sample A + slot=15:30 -> 3 (expected 3); duration quick (<30) -> 7 (expected 7); max price 150 -> 7 (expected 7); sort price low->high first price 81 (expected 81); sort duration longest first -> 85 min; no-match search -> empty state visible=True, status 'Showing 0 of 24 services'; 'Clear all filters' restores 24 cards; URL ?type=Sample C&slot=09:00 pre-applies filters -> 3 (expected 3)
+[PASS] T06 Service details page shows the right data for every service
+      observed: 24/24 detail pages correct (failures: none); unknown id heading='Service not found'; no id heading='No service selected'
+[PASS] T07 Contact demo form validation
+      observed: preselected=SERVICE-0007; summary='Please fix 3 problems | Your name: Enter your name (at least 2 characters). | Email address: Enter a valid email address, for example name@example.com. | Message: Write a short message (at least 10 characters).'; focus on #error-summary; aria-invalid fields=3; bad email message='Enter a valid email address, for example name@example.com.'; success shown=True
+[PASS] T08 Keyboard access - skip link, form controls, visible focus, descriptive link names
+      observed: first tab stop='skip-link | Skip to main content'; hash after Enter=#main; Tab from search field -> type=Sample A; Space ticked it and the list narrowed to 6 cards; focused card outline='solid 3px'; link names=['View details for Sample A, SERVICE-0001 →', 'View details for Sample A, SERVICE-0009 →', 'View details for Sample A, SERVICE-0018 →']
+[PASS] T09 Automated accessibility scan (axe-core) on every page, desktop and mobile
+      observed: 16 page states scanned; total violations: 0. See axe-report.txt. (Automated tools find only part of the issues; manual keyboard checks are in T08.)
+[PASS] M01 prefers-reduced-motion: reduce switches the effects off and keeps all content visible
+      observed: html class='js is-ready'; {'cursor': False, 'curtainShown': False, 'hidden': 0, 'smooth': 'auto', 'marqueeAnim': 'none', 'shapeAnim': 0, 'h1words': 0}; progress bar value at page bottom=1.0000 (progress bar is a non-moving-content indicator and stays)
+[PASS] M02 Loading screen: first visit only, no artificial delay, failsafe if scripts fail
+      observed: intro class seen=True; data ready at 185 ms, curtain started lifting at 185 ms (wait after data ready: 0 ms), curtain fully removed at 1286 ms; second page intro=False; effects.js blocked -> failsafe removed 'fx': h1 opacity=1, curtain=hidden, hidden reveal elements=0
+[PASS] M03 Without JavaScript the pages stay readable (no hidden-until-animated content)
+      observed: h1 opacity=1 text='Life made easier, one service at a time.'; curtain visibility=hidden; nav visible=True; reveal elements stuck at opacity 0=0; first FAQ answer visibility/height=visible/132.75
+[PASS] M04 Scroll reveal, staggered entrances, headline word reveal and stat counters
+      observed: h1 split into 8 words (8 inner spans); first step before scroll: opacity=0, below fold=True; after scroll all visible=True; transition delays=['0s', '0.09s', '0.18s']; final counters=['24', '3', '3']
+[PASS] M05 Thin coral scroll-progress bar at the top
+      observed: position=fixed, top=0, height=3px, bar colour=rgb(232, 124, 104), painted pixel at the top edge with the page scrolled to the bottom=(232, 124, 104) (coral-like=True); progress at top/middle/bottom = 0.0/0.5001/1.0
+[PASS] M06 Animated sticky navbar: scroll styling and sliding active-link indicator
+      observed: top: scrolled=False, height=80, shadow='none'; after scroll: scrolled=True, position=sticky, height=62, shadow='rgba(20, 36, 58, 0.24) 0px 10px 30px 0px'; back at top scrolled=False; indicator x: rest=929 (current link 929), hover Services=1018 (link 1018), after leave=929
+[PASS] M07 Custom cursor: desktop only, with link / text / pressed states
+      observed: desktop: element=True, has-cursor=True; classes: idle='cursor is-active', over button='cursor is-active is-link', over input='cursor is-active is-text', pressed='cursor is-active is-text is-down'; cursor ring position [317, 772] vs pointer [317, 772]; keyboard focus after Tab=True; touch device: cursor element=False, has-cursor=False, (hover:none)=True
+[PASS] M08 Magnetic primary buttons
+      observed: pointer over right side: --mx=12.0px, --my=3.4px, transform=matrix(1, 0, 0, 1, 12, 3.4); after leaving: --mx='0px'; touch device inline --mx=''
+[PASS] M09 Page transitions between the separate HTML pages
+      observed: 120 ms after click: is-leaving=True, handoff flag=1; new page first-paint classes='is-entering'; settled classes='js fx has-cursor is-ready'; services loaded 24 cards; after Back: covered=False, classes='js fx has-cursor is-ready'; skip-link triggers transition=False; next navigation to about.html ok
+[PASS] M10 Hover effects: cards lift with animated shadow, image zoom, button state, animated link underline
+      observed: card transform none -> matrix(1, 0, 0, 1, 0, -6); shadow changed=True; spotlight --px set=True; type image matrix(1.001, 0, 0, 1.001, 0, 0) -> matrix(1.09983, 0.0153481, -0.0153481, 1.09983, 0, 0); ghost button rgba(0, 0, 0, 0) -> rgb(20, 36, 58); link underline '100% 1px, 0% 3px|none' -> '100% 1px, 100% 3px|none'
+[PASS] M11 Parallax and subtle animated backgrounds
+      observed: layer transform at top 'matrix(1, 0, 0, 1, 0, 4.3)' vs scrolled 'matrix(1, 0, 0, 1, 0, -20.2)' (--py=-20.2px); mouse depth --dx='-14.70px'; shapes on page=11, animated=11, pointer-events none=True, aria-hidden=True; hero shape groups paused (is-off + animation-play-state: paused) once scrolled away: 1/1 (running while on screen: 1/1)
+[PASS] M12 Smooth scrolling (mouse wheel and anchors), off for reduced motion
+      observed: scroll-behavior=smooth; 50 ms after wheel scrollY=171; settled scrollY=400; reduced-motion scroll-behavior=auto
+[PASS] M13 Floating contact button: expands on hover and keyboard focus, links to contact.html
+      observed: per page: {'index.html': 'contact.html', 'services.html': 'contact.html', 'service-details.html': 'contact.html', 'about.html': 'contact.html', 'contact.html': None}; in landmark=True; width resting=60px (again after leaving: 60px), hover=223px, keyboard focus=223px; focus style='solid 3px / rgba(20, 36, 58, 0.34) 0px 18px 40px 0px'; click -> contact.html
+[PASS] M14 Accessible animated FAQ accordion
+      observed: 6 questions; initial aria-expanded=['true', 'false', 'false', 'false', 'false', 'false']; wiring ok=True; closed panel=hidden/0; opened panel=visible/106; focus after Down/End/Home/Up=faq-q3/faq-q6/faq-q1/faq-q6; Enter toggled to false, Space toggled to true; focus style=solid 3px
+[PASS] M15 Mobile animation: animated touch-friendly navigation
+      observed: closed visibility=hidden; open: visibility=visible, aria-expanded=true, html overflow=hidden, link delays=['0.08s', '0.135s', '0.19s', '0.245s'], link heights=[56, 56, 56, 56]px; after Esc: aria-expanded=false, menu=hidden, overflow=visible; tapped About -> landed with menu closed=True
+[PASS] M16 Touch devices: pointer-dependent effects are disabled
+      observed: {'cursor': False, 'mx': '', 'dx': 0, 'spot': 0, 'overflowX': 0, 'smooth': 'smooth'}
+[PASS] M17 Search, filters, chips, test datasets and details still work with effects switched on
+      observed: cards=24, still translucent=0; 'Sample B'=6; +slot 09:00=1 (chips=2); after removing first chip=4; reset=24; empty-dataset message='No services are available yet' (opacity 1); invalid dataset cards=3; SERVICE-0013 heading='Sample C' (opacity 1). The exact result sets are verified against the CSV in T05 (reduced-motion context).
+[PASS] M18 Keyboard navigation with effects on: every tab stop is visible and shows a focus indicator
+      observed: 24 tab stops visited (8 distinct element types); stops without a visible indicator: none
+[PASS] M19 Automated accessibility scan (axe-core) with all effects enabled
+      observed: 7 page states scanned; total violations: 0. See axe-report.txt.
+[PASS] M20 Performance and hygiene: no script errors, low layout shift, no third-party requests except fonts
+      observed: JS errors=none; layout shift per page and viewport={'index.html@1366': 0, 'index.html@390': 0, 'services.html@1366': 0.009, 'services.html@390': 0, 'service-details.html@1366': 0.0, 'service-details.html@390': 0, 'about.html@1366': 0, 'about.html@390': 0, 'contact.html@1366': 0, 'contact.html@390': 0}; for reference, the deliberate error-notice states ({'services.html?dataset=empty@1366': 0.274, 'services.html?dataset=invalid@1366': 0.144}) shift more because a message is inserted above the content (fonts unreachable in the test sandbox, so font-swap shift was not measured); external hosts requested=['https://fonts.googleapis.com']; CSS+JS size: 115 KB raw / 29 KB gzip {'css/style.css': '45KB/9KB gz', 'css/effects.css': '15KB/4KB gz', 'js/script.js': '33KB/9KB gz', 'js/effects.js': '21KB/6KB gz'}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact – Servora</title>
+  <meta name="description" content="Get in touch with Servora about a service. Demonstration form; nothing is sent.">
+  <meta name="theme-color" content="#14243A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314243A'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23E87C68'/%3E%3Cpath d='M9 23h14' stroke='%23FAF6EF' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+(function(){var d=document.documentElement;d.classList.add("js");var rm=false;
+try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+if(!rm){d.classList.add("fx");
+try{if(sessionStorage.getItem("servora-leaving")){d.classList.add("is-entering");sessionStorage.removeItem("servora-leaving")}
+else if(!sessionStorage.getItem("servora-seen")){d.classList.add("is-intro")}}catch(e){}
+setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro","is-entering")}},4500)}})();
+</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body data-page="contact">
+  <div class="curtain" aria-hidden="true"><span class="curtain-logo">servora<span>.</span></span><span class="curtain-bar"></span></div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="Servora, home">servora<span>.</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
+      <nav aria-label="Main">
+        <ul class="nav-list" id="site-nav">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="nav-cta"><a href="contact.html" aria-current="page">Contact us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-hero grain">
+      <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span><span class="shape dot s3"></span></div>
+      <div class="wrap">
+        <div class="page-head">
+          <span class="eyebrow" data-reveal>Contact</span>
+          <h1 data-split>Ask us about a service.</h1>
+          <p class="lede" data-reveal data-delay="250">Tell us which service and time you&rsquo;re interested in. This is a demonstration form: it checks your entries but does not send or store anything.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="split" style="padding-block:clamp(2rem,4vw,3rem) 4rem">
+        <div class="form-card" data-reveal>
+          <div id="error-summary" class="notice notice-error" role="alert" tabindex="-1" hidden></div>
+          <form id="contact-form" novalidate>
+            <div class="field">
+              <label for="c-name">Your name <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+              <input type="text" id="c-name" name="name" autocomplete="name" aria-describedby="c-name-err" required>
+              <p class="error" id="c-name-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-email">Email address <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+              <input type="email" id="c-email" name="email" autocomplete="email" aria-describedby="c-email-hint c-email-err" required>
+              <p class="hint" id="c-email-hint">Use a made-up address for this demo.</p>
+              <p class="error" id="c-email-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-service">Service of interest</label>
+              <select id="c-service" name="service"><option value="">Not sure yet</option></select>
+            </div>
+            <div class="field">
+              <label for="c-message">Message <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
+              <textarea id="c-message" name="message" aria-describedby="c-message-err" required></textarea>
+              <p class="error" id="c-message-err" hidden></p>
+            </div>
+            <button class="btn btn-primary" type="submit">Send message <span class="arrow" aria-hidden="true">&rarr;</span></button>
+          </form>
+          <div id="form-success" class="notice notice-ok" role="status" tabindex="-1" hidden>
+            <h2>Thanks &ndash; your entries look good.</h2>
+            <p>This is a demonstration, so nothing was sent or saved.</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="form-again">Fill in the form again</button>
+          </div>
+        </div>
+        <div class="contact-aside" data-stagger>
+          <div class="block"><h2 style="font-size:1.4rem">Prefer to browse first?</h2><p>See every service with its duration, price and next free slot.</p><a href="services.html">Open the services list</a></div>
+          <div class="block"><h2 style="font-size:1.4rem">About this form</h2><p>Servora is a fictional brand and there is no inbox behind this form. Please don&rsquo;t enter real personal information.</p></div>
+        </div>
+      </div>
+    </div>
+    <section class="section band-white" aria-labelledby="cfaq-title">
+      <div class="wrap faq-wrap">
+        <div>
+          <span class="eyebrow" data-reveal>Before you write</span>
+          <h2 id="cfaq-title" data-split>Quick answers.</h2>
+        </div>
+        <div class="faq" data-reveal>
+  <div class="faq-item" data-open="true">
+    <h3><button class="faq-q" type="button" id="cfaq-q1" aria-expanded="true" aria-controls="cfaq-a1"><span>Will anyone reply to my message?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="cfaq-a1" role="region" aria-labelledby="cfaq-q1"><div><p>No. This form is a demonstration: it validates what you type and shows a confirmation, but there is no inbox behind it.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="cfaq-q2" aria-expanded="true" aria-controls="cfaq-a2"><span>Can I pick a service before I write?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="cfaq-a2" role="region" aria-labelledby="cfaq-q2"><div><p>Yes. Choose one in the &ldquo;Service of interest&rdquo; menu, or open a service page and use &ldquo;Ask about this service&rdquo; to arrive here with it pre-selected.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="cfaq-q3" aria-expanded="true" aria-controls="cfaq-a3"><span>Which time slots can I ask about?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="cfaq-a3" role="region" aria-labelledby="cfaq-q3"><div><p>Every service lists one slot taken from the supplied data: 09:00, 11:00 or 15:30.</p></div></div>
+  </div>
+  <div class="faq-item">
+    <h3><button class="faq-q" type="button" id="cfaq-q4" aria-expanded="true" aria-controls="cfaq-a4"><span>I found an accessibility barrier. What should I do?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+    <div class="faq-a" id="cfaq-a4" role="region" aria-labelledby="cfaq-q4"><div><p>Please describe it in a message. Servora aims for keyboard-friendly, screen-reader-friendly pages with readable contrast and respects your device&rsquo;s reduced-motion setting.</p></div></div>
+  </div>
+</div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer on-dark grain">
+    <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span></div>
+    <div class="wrap">
+      <div class="footer-cta">
+        <p data-reveal>Got a question about a <em>service?</em></p>
+        <a class="btn btn-primary" href="contact.html">Contact us <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">servora<span>.</span></p>
+          <p>Everyday life, simplified. Browse services, compare lengths and prices, and find a time that works for you.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">All services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Service types</h2>
+          <ul>
+            <li><a href="services.html?type=Sample%20A">Sample A</a></li>
+            <li><a href="services.html?type=Sample%20B">Sample B</a></li>
+            <li><a href="services.html?type=Sample%20C">Sample C</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Servora is a fictional brand created for a web development internship practice task. All services, prices and times are synthetic sample data; no real bookings or payments are possible.</p>
+        <button class="to-top" type="button">Back to top <span aria-hidden="true">&uarr;</span></button>
+      </div>
+    </div>
+    <p class="footer-word" aria-hidden="true">servora<span>.</span></p>
+  </footer>
+  <script src="data/services.js"></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/effects.js" defer></script>
+</body>
+</html>

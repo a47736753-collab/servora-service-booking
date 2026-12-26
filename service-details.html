@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service details – Servora</title>
+  <meta name="description" content="Duration, price and next available slot for a Servora service.">
+  <meta name="theme-color" content="#14243A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314243A'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23E87C68'/%3E%3Cpath d='M9 23h14' stroke='%23FAF6EF' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+(function(){var d=document.documentElement;d.classList.add("js");var rm=false;
+try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+if(!rm){d.classList.add("fx");
+try{if(sessionStorage.getItem("servora-leaving")){d.classList.add("is-entering");sessionStorage.removeItem("servora-leaving")}
+else if(!sessionStorage.getItem("servora-seen")){d.classList.add("is-intro")}}catch(e){}
+setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro","is-entering")}},4500)}})();
+</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body data-page="details">
+  <div class="curtain" aria-hidden="true"><span class="curtain-logo">servora<span>.</span></span><span class="curtain-bar"></span></div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="Servora, home">servora<span>.</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
+      <nav aria-label="Main">
+        <ul class="nav-list" id="site-nav">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="services.html" aria-current="page">Services</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="nav-cta"><a href="contact.html">Contact us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-hero grain">
+      <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape dot s3"></span></div>
+      <div class="wrap" id="detail">
+        <noscript><div class="notice notice-warn"><p>Service details need JavaScript. <a href="services.html">Return to the services list</a>.</p></div></noscript>
+        <p style="padding-block:4rem">Loading service&hellip;</p>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer on-dark grain">
+    <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span></div>
+    <div class="wrap">
+      <div class="footer-cta">
+        <p data-reveal>Got a question about a <em>service?</em></p>
+        <a class="btn btn-primary" href="contact.html">Contact us <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">servora<span>.</span></p>
+          <p>Everyday life, simplified. Browse services, compare lengths and prices, and find a time that works for you.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">All services</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Service types</h2>
+          <ul>
+            <li><a href="services.html?type=Sample%20A">Sample A</a></li>
+            <li><a href="services.html?type=Sample%20B">Sample B</a></li>
+            <li><a href="services.html?type=Sample%20C">Sample C</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Servora is a fictional brand created for a web development internship practice task. All services, prices and times are synthetic sample data; no real bookings or payments are possible.</p>
+        <button class="to-top" type="button">Back to top <span aria-hidden="true">&uarr;</span></button>
+      </div>
+    </div>
+    <p class="footer-word" aria-hidden="true">servora<span>.</span></p>
+  </footer>
+  <aside aria-label="Quick contact"><a class="fab" href="contact.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg><span class="fab-label">Ask about a service</span></a></aside>
+  <script src="data/services.js"></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/effects.js" defer></script>
+</body>
+</html>
