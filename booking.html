@@ -10,14 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <script>
-(function(){var d=document.documentElement;d.classList.add("js");var rm=false;
-try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
-if(!rm){d.classList.add("fx");
-try{if(sessionStorage.getItem("servora-leaving")){d.classList.add("is-entering");sessionStorage.removeItem("servora-leaving")}
-else if(!sessionStorage.getItem("servora-seen")){d.classList.add("is-intro")}}catch(e){}
-setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro","is-entering")}},4500)}})();
-</script>
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/effects.css">
   <link rel="stylesheet" href="css/api.css">
@@ -75,7 +68,7 @@ setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro"
                 <input id="b-date" type="date" aria-describedby="b-date-err" required>
                 <p class="error" id="b-date-err" hidden></p>
               </div>
-              <div class="field"><label for="b-slot">Available time (local)</label>
+              <div class="field"><label for="b-slot">Available time (IST)</label>
                 <select id="b-slot" aria-describedby="b-slot-err" required><option value="">Choose a time</option></select>
                 <p class="error" id="b-slot-err" hidden></p>
               </div>
@@ -99,7 +92,7 @@ setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro"
             <p class="booking-ref">Demo reference: <strong id="booking-reference"></strong></p>
             <p id="receipt-status" role="status" aria-live="polite" hidden></p>
             <div class="receipt-actions"><button class="btn btn-ghost btn-sm" type="button" id="receipt-check">Check receipt</button></div>
-            <p>Only the fictional service, date and slot are sent to the local API. Name and email are never sent; nothing is actually reserved or charged.</p>
+            <p>Only the fictional service, date and slot are sent to the mock API. Name and email are never sent; nothing is actually reserved or charged. The reference is a demo token, not proof of a real booking.</p>
             <button class="btn btn-ghost btn-sm" id="booking-again" type="button">Book another service</button>
           </div>
         </div>

@@ -1,0 +1,14 @@
+Task 4 regression: actual booking validation function (Node.js VM, not browser UI)
+Fixed test date: 2026-12-31, 12:00 IST; all input is fictional.
+T01 PASS | Normal input | Expected: No validation errors | Observed: {}
+T02 PASS | Missing or empty input | Expected: Five actionable field errors | Observed: {"b-service":"Choose a service from the list.","b-date":"Choose a valid booking date.","b-slot":"Choose a service first, then its available time.","b-name":"Enter a fictional name with 2–80 characters.","b-email":"Enter a valid fictional email, for example alex@example.com."}
+T03 PASS | Constraint violation: past date | Expected: Date rejected | Observed: {"b-date":"Choose today or a future date."}
+T04 PASS | Invalid email | Expected: Email rejected | Observed: {"b-email":"Enter a valid fictional email, for example alex@example.com."}
+T05 PASS | Unavailable slot | Expected: Slot rejected; expected 11:00 | Observed: {"b-slot":"Choose the available time for this service (11:00)."}
+T06 PASS | Elapsed same-day slot | Expected: Slot rejected | Observed: {"b-slot":"This time has passed today. Choose a future date."}
+T07 PASS | Invalid calendar date | Expected: Invalid date rejected | Observed: {"b-date":"Choose a valid booking date."}
+T08 PASS | Unknown service ID | Expected: Unrecognized service rejected | Observed: {"b-service":"Choose a service from the list.","b-slot":"Choose a service first, then its available time."}
+T09 PASS | Whitespace-only name | Expected: Name rejected | Observed: {"b-name":"Enter a fictional name with 2–80 characters."}
+T10 PASS | Working data matches supplied JSON | Expected: 24 identical records | Observed: 24 records; exact equality: true
+T11 PASS | Each supplied service's valid slot | Expected: All 24 accepted | Observed: 24/24 accepted
+11/11 passed

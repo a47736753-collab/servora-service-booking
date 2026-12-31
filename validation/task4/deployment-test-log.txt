@@ -1,0 +1,8 @@
+Local Vercel web-handler and build checks (not a live Vercel deployment).
+D01 PASS | about.html, booking.html, contact.html, css, images, index.html, js, service-details.html, services.html
+D02 PASS | Both URLs return HTTP 200; exact match with all 24 supplied records.
+D03 PASS | POST 201; fresh module instance GET 200; matching self-contained demo reference.
+D04 PASS | HTTP 503, 400, 404
+D05 PASS | HTTP 404, 405
+D06 PASS | 4/4 byte-identical.
+6/6 passed

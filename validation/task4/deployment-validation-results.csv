@@ -1,0 +1,7 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+"D01","Static deploy build","Six pages, public assets, no original data or server source","about.html, booking.html, contact.html, css, images, index.html, js, service-details.html, services.html","PASS","deployment-test-log.txt"
+"D02","Vercel web handler normal and rewrite URLs","GET /api/services and rewritten route each return exact 24 records","Both URLs return HTTP 200; exact match with all 24 supplied records.","PASS","deployment-test-log.txt"
+"D03","Serverless booking and fresh handler receipt","201 from rewritten POST, subsequent separate handler returns matching receipt","POST 201; fresh module instance GET 200; matching self-contained demo reference.","PASS","deployment-test-log.txt"
+"D04","Failure handling through hosted adapter","503 mock outage, 400 missing fields and 404 invalid receipt","HTTP 503, 400, 404","PASS","deployment-test-log.txt"
+"D05","Unknown routes and methods","Unknown path 404; POST to services 405","HTTP 404, 405","PASS","deployment-test-log.txt"
+"D06","Task 4 data provenance","Four supplied input files identical to Task 3 inputs","4/4 byte-identical.","PASS","deployment-test-log.txt"

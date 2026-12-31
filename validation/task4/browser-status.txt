@@ -1,0 +1,1 @@
+Browser validation not executed: Playwright attempted to launch /usr/bin/chromium, but its underlying /usr/lib/chromium/chromium binary was missing. No mobile, keyboard, visual layout, motion or browser-network checks are claimed as passed. Run tests/task4_browser_tests.py with a working Chromium installation. Live Vercel preview has not been deployed or tested.

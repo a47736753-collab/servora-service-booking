@@ -1,12 +1,16 @@
 {
   "name": "servora-mock-api",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "Servora Task 3: local synthetic service and booking API",
+  "description": "Servora Task 4: responsive demo and deployable mock API",
   "scripts": {
     "start": "node server.js",
     "test": "node tests/api_tests.js",
-    "test:logic": "node tests/booking_logic_tests.js"
+    "test:logic": "node tests/booking_logic_tests.js",
+    "build": "node scripts/build.js",
+    "test:deploy": "node tests/deployment_tests.js"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": "24.x"
+  }
 }

@@ -11,7 +11,7 @@ const services = JSON.parse(fs.readFileSync(path.join(root,"data/task2-original/
 const dataContext = {window:{}};
 vm.runInNewContext(fs.readFileSync(path.join(root,"data/services.js"),"utf8"), dataContext);
 const service = services[0];
-const today = new Date(2026,11,31,12,0);
+const today = new Date("2026-12-31T12:00:00+05:30");
 const valid = {"b-service":service.service_id,"b-date":"2027-01-07","b-slot":service.available_slot,"b-name":"Alex Sample","b-email":"alex@example.com"};
 const rows = [];
 function check(fields, chosen=service){
@@ -33,13 +33,13 @@ const matched=JSON.stringify(services)===JSON.stringify(dataContext.window.SERVO
 record("T10","Working data matches supplied JSON","24 identical records",String(dataContext.window.SERVORA_DATA.length)+" records; exact equality: "+matched,matched&&services.length===24);
 let fail=[];for(const s of services){if(Object.keys(check({...valid,"b-service":s.service_id,"b-slot":s.available_slot},s)).length)fail.push(s.service_id);}
 record("T11","Each supplied service's valid slot","All 24 accepted",String(services.length-fail.length)+"/24 accepted",fail.length===0);
-const dir=path.join(root,"validation/task2");fs.mkdirSync(dir,{recursive:true});
+const dir=path.join(root,"validation/task4/logic");fs.mkdirSync(dir,{recursive:true});
 const csv=(v)=>'"'+String(v).replace(/"/g,'""')+'"';
 const keys=["test_id","test_case","expected","observed","pass_fail","evidence"];
 fs.writeFileSync(path.join(dir,"validation-results.csv"),keys.join(",")+"\n"+rows.map(r=>keys.map(k=>csv(r[k])).join(",")).join("\n")+"\n");
 const lines=rows.map(r=>r.test_id+" "+r.pass_fail+" | "+r.test_case+" | Expected: "+r.expected+" | Observed: "+r.observed);
 const passed=rows.filter(r=>r.pass_fail==="PASS").length;
-const report=["Task 2: actual booking validation function (Node.js VM, not browser UI)","Fixed test date: 2026-12-31, 12:00 local; all input is fictional.",...lines,passed+"/"+rows.length+" passed"].join("\n");
+const report=["Task 4 regression: actual booking validation function (Node.js VM, not browser UI)","Fixed test date: 2026-12-31, 12:00 IST; all input is fictional.",...lines,passed+"/"+rows.length+" passed"].join("\n");
 fs.writeFileSync(path.join(dir,"logic-test-log.txt"),report+"\n");
 console.log(report);
 process.exitCode=passed===rows.length?0:1;

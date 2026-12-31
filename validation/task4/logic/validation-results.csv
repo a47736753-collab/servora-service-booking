@@ -1,0 +1,12 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+"T01","Normal input","No validation errors","{}","PASS","logic-test-log.txt"
+"T02","Missing or empty input","Five actionable field errors","{""b-service"":""Choose a service from the list."",""b-date"":""Choose a valid booking date."",""b-slot"":""Choose a service first, then its available time."",""b-name"":""Enter a fictional name with 2–80 characters."",""b-email"":""Enter a valid fictional email, for example alex@example.com.""}","PASS","logic-test-log.txt"
+"T03","Constraint violation: past date","Date rejected","{""b-date"":""Choose today or a future date.""}","PASS","logic-test-log.txt"
+"T04","Invalid email","Email rejected","{""b-email"":""Enter a valid fictional email, for example alex@example.com.""}","PASS","logic-test-log.txt"
+"T05","Unavailable slot","Slot rejected; expected 11:00","{""b-slot"":""Choose the available time for this service (11:00).""}","PASS","logic-test-log.txt"
+"T06","Elapsed same-day slot","Slot rejected","{""b-slot"":""This time has passed today. Choose a future date.""}","PASS","logic-test-log.txt"
+"T07","Invalid calendar date","Invalid date rejected","{""b-date"":""Choose a valid booking date.""}","PASS","logic-test-log.txt"
+"T08","Unknown service ID","Unrecognized service rejected","{""b-service"":""Choose a service from the list."",""b-slot"":""Choose a service first, then its available time.""}","PASS","logic-test-log.txt"
+"T09","Whitespace-only name","Name rejected","{""b-name"":""Enter a fictional name with 2–80 characters.""}","PASS","logic-test-log.txt"
+"T10","Working data matches supplied JSON","24 identical records","24 records; exact equality: true","PASS","logic-test-log.txt"
+"T11","Each supplied service's valid slot","All 24 accepted","24/24 accepted","PASS","logic-test-log.txt"

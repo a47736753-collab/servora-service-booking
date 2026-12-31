@@ -40,8 +40,11 @@ function validService(s) {
     && typeof s.available_slot === "string" && SLOT.test(s.available_slot));
 }
 
-function localDate(now) {
-  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+// A fixed demo timezone keeps hosted and browser validation consistent.
+function demoClock(now) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const p = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return { date: p.year + "-" + p.month + "-" + p.day, time: p.hour + ":" + p.minute };
 }
 
 function validDate(value) {
@@ -87,13 +90,20 @@ function readJson(req) {
 
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-function createServer({ delayMs = 850, slowMs = 3400, now = () => new Date(), records = readFixture("services.json"), invalidRecords = readFixture("invalid.json"), maxReceipts = 200 } = {}) {
-  const receipts = new Map(); // only non-personal, fictional booking fields; cleared on restart
+function createHandler({ delayMs = 850, slowMs = 3400, now = () => new Date(), records = readFixture("services.json"), invalidRecords = readFixture("invalid.json") } = {}) {
   const canonical = new Map();
   for (const s of records || []) {
     if (validService(s) && !canonical.has(s.service_id)) canonical.set(s.service_id, s);
   }
-  return http.createServer(async (req, res) => {
+  // A self-contained, non-authoritative reference works across serverless instances.
+  // References contain only public demo service ID/date and a random UUID. No database,
+  // secrets or real booking/authentication claim. A fabricated valid-format ID can decode.
+  function bookingFor(ref, service, date) {
+    return { booking_id: ref, status: "confirmed", service_id: service.service_id,
+      name: service.name, duration_min: service.duration_min, price: service.price,
+      available_slot: service.available_slot, booking_date: date };
+  }
+  return async (req, res) => {
     try {
       const url = new URL(req.url, "http://127.0.0.1");
       const pathname = decodeURIComponent(url.pathname);
@@ -128,9 +138,11 @@ function createServer({ delayMs = 850, slowMs = 3400, now = () => new Date(), re
           return json(res, 200, { service: found, synthetic: true });
         }
         if (receipt) {
-          const found = receipts.get(receipt[1]);
-          if (!found) return failure(res, 404, "BOOKING_NOT_FOUND", "This demo receipt is unavailable. Receipts expire when the server restarts.");
-          return json(res, 200, { booking: found, synthetic: true });
+          const ref = receipt[1];
+          const match = /^DEMO-[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}-(\d{4})-(\d{4}-\d{2}-\d{2})$/.exec(ref);
+          const service = match && canonical.get("SERVICE-" + match[1]);
+          if (!service || !validDate(match[2])) return failure(res, 404, "BOOKING_NOT_FOUND", "This demo reference is invalid or unavailable.");
+          return json(res, 200, { booking: bookingFor(ref, service, match[2]), synthetic: true });
         }
         // POST /api/bookings. Only three non-personal fields are accepted.
         if (!/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] || "")) {
@@ -153,23 +165,17 @@ function createServer({ delayMs = 850, slowMs = 3400, now = () => new Date(), re
         if (!records) return failure(res, 503, "DATA_UNAVAILABLE", "The service dataset could not be loaded.");
         const service = canonical.get(body.service_id);
         if (!service) return failure(res, 404, "SERVICE_NOT_FOUND", "Choose a valid service.", { service_id: "This service is unavailable." });
-        const current = now();
-        const today = localDate(current);
-        const currentTime = String(current.getHours()).padStart(2, "0") + ":" + String(current.getMinutes()).padStart(2, "0");
+        const clock = demoClock(now());
+        const today = clock.date;
+        const currentTime = clock.time;
         const issues = {};
         if (!validDate(body.booking_date)) issues.booking_date = "Choose a valid calendar date.";
         else if (body.booking_date < today) issues.booking_date = "Choose today or a future date.";
         if (body.available_slot !== service.available_slot) issues.available_slot = "Choose the supplied time (" + service.available_slot + ").";
         else if (body.booking_date === today && body.available_slot <= currentTime) issues.available_slot = "This time has passed today. Choose a future date.";
         if (Object.keys(issues).length) return failure(res, 422, "INVALID_BOOKING", "Correct the booking details and try again.", issues);
-        const ref = "DEMO-" + randomUUID().toUpperCase();
-        const booking = {
-          booking_id: ref, status: "confirmed", service_id: service.service_id,
-          name: service.name, duration_min: service.duration_min, price: service.price,
-          available_slot: service.available_slot, booking_date: body.booking_date
-        };
-        receipts.set(ref, booking);
-        if (receipts.size > maxReceipts) receipts.delete(receipts.keys().next().value);
+        const ref = "DEMO-" + randomUUID().toUpperCase() + "-" + service.service_id.slice(-4) + "-" + body.booking_date;
+        const booking = bookingFor(ref, service, body.booking_date);
         return json(res, 201, { booking, synthetic: true }, { Location: "/api/bookings/" + ref });
       }
       // Same-origin static frontend; serve only expected public assets (no original documents or server code).
@@ -192,8 +198,10 @@ function createServer({ delayMs = 850, slowMs = 3400, now = () => new Date(), re
         failure(res, isURI ? 400 : 500, isURI ? "INVALID_URL" : "SERVER_ERROR", isURI ? "Invalid URL." : "Something went wrong in the mock API.");
       } else if (!res.destroyed) res.end();
     }
-  });
+  };
 }
+
+function createServer(options) { return http.createServer(createHandler(options)); }
 
 if (require.main === module) {
   const port = Number(process.env.PORT || 8000);
@@ -202,4 +210,4 @@ if (require.main === module) {
   server.on("error", err => { console.error(err.code === "EADDRINUSE" ? "Port already in use. Close the other server or set PORT to a different number." : err.message); process.exitCode = 1; });
   server.listen(port, "127.0.0.1", () => console.log("Servora: http://127.0.0.1:" + port + "/ (local synthetic API)"));
 }
-module.exports = { createServer, validService, validDate };
+module.exports = { createServer, createHandler, validService, validDate, demoClock };

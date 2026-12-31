@@ -54,7 +54,7 @@
         try { data = await response.json(); }
         catch (e) {
           if (controller.signal.aborted) throw e;
-          throw new ApiError("The API did not return JSON. Open Servora using npm start, not a static file or Live Server.", response.status, "INVALID_RESPONSE");
+          throw new ApiError("The API did not return JSON. On your computer, use npm start instead of Live Server. On the hosted site, retry or check its deployment.", response.status, "INVALID_RESPONSE");
         }
         if (!response.ok) {
           var info = data && data.error || {};
@@ -65,7 +65,7 @@
       } catch (error) {
         if (error instanceof ApiError) throw error;
         if (controller.signal.aborted) throw new ApiError("The API request timed out. Please try again.", 0, "TIMEOUT");
-        throw new ApiError("Could not connect to the local mock API. Make sure npm start is running, then retry.", 0, "NETWORK_ERROR");
+        throw new ApiError("Could not connect to the mock API. Check your connection and retry. For local use, make sure npm start is running.", 0, "NETWORK_ERROR");
       } finally {
         clearTimeout(timer);
       }
@@ -73,7 +73,7 @@
 
     function checkBooking(booking) {
       if (!booking || booking.status !== "confirmed" || typeof booking.booking_id !== "string"
-        || !/^DEMO-[0-9A-F-]{36}$/.test(booking.booking_id)
+        || !/^DEMO-[0-9A-F-]{36}-\d{4}-\d{4}-\d{2}-\d{2}$/.test(booking.booking_id)
         || typeof booking.service_id !== "string" || typeof booking.name !== "string"
         || !Number.isInteger(booking.duration_min) || booking.duration_min <= 0
         || !Number.isFinite(booking.price) || booking.price < 0

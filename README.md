@@ -1,120 +1,101 @@
-# Servora — Task 03: Integrate mock API
+# Servora — Task 04: Test and deploy
 
-Servora is a fictional service marketplace built for the SWYNEX Web Development Internship. This version continues the approved Task 02 output (commit `67536e1`), preserving its six pages, original navy/cream/coral design, service search and filters, animations, accessibility controls, and booking form.
+Servora is a fictional service booking website for the SWYNEX Web Development Internship. This release builds on Tasks 1–3, keeps the navy/cream/coral theme and all six pages, and prepares a static frontend plus a Node.js mock API for Vercel.
 
-## Run locally
+## Local preview
 
-**Requirements:** Node.js 18 or newer. No npm dependencies, API keys, database, account, external AI service or paid plan.
+Requires Node.js 24 (the deployment runtime). No runtime dependencies, database, API keys or external AI service.
 
 ```powershell
 npm start
 ```
 
-Open **http://127.0.0.1:8000/** in a browser. Keep the terminal running. Stop with Ctrl+C. In Task 03, use this Node server instead of Live Server or opening the HTML file directly; it serves both the frontend and the API on the same origin. If 8000 is in use, run `$env:PORT="8001"; npm start` and visit port 8001.
+Open **http://127.0.0.1:8000/**. Stop the server with Ctrl+C. Do not use VS Code Live Server or open an HTML file directly: the website needs its mock API.
 
-## What changed
+## Improvements
 
-- The frontend now uses actual asynchronous HTTP `fetch()` calls through `js/api.js` to read services and submit bookings. The catalogue, service detail, and booking pages use the supplied data through the API, not an embedded JavaScript dataset.
-- Service pages have loading, empty, invalid-data, missing-data and error states. Demo controls on the Services and Booking pages allow a reviewer to exercise slow or failed requests.
-- The booking form still performs client-side validation. A valid form sends only the service ID, date and slot to the server. While pending, the form is locked to prevent repeated submission. Success is displayed only after a valid HTTP booking response. Errors preserve the form and re-enable the submit button.
-- A successful simulated booking returns a unique demo reference. The **Check receipt** button retrieves it using its ID.
+- Native smooth scrolling for anchor navigation and the Back to top button; browser wheel, keyboard and touch scrolling remain native.
+- Short, once-per-view fade/slide entrances, gentle artwork animation, card/button hover feedback, a scroll progress bar and an animated navigation underline.
+- Removed the artificial loading curtain, custom cursor, magnetic buttons, wheel interception and endlessly moving marquee. The motion is decorative, not a functional dependency.
+- Respects the operating system's reduced-motion preference, including when it changes. Keyboard focus cancels entrance animations on the active control.
+- Original service search, filters, sorting, service details, mobile menu, FAQ, simulated booking validation, confirmation and API failure handling remain in place.
 
-## API contract
+## Deploy to Vercel (owner performs this step)
 
-All API JSON responses are synthetic. Error responses contain `error.code`, `error.message` and, when applicable, `error.fields`.
+No deployment or GitHub push has been performed as part of preparing this ZIP.
 
-| Method | Route | Success | Purpose |
-|---|---|---|---|
-| GET | `/api/health` | 200 | Local API status |
-| GET | `/api/services` | 200 | Return service array and count |
-| GET | `/api/services/:id` | 200 | Return a single service |
-| POST | `/api/bookings` | 201 | Create a demo receipt |
-| GET | `/api/bookings/:id` | 200 | Retrieve demo receipt |
+1. Extract the ZIP, then open the inner `servora-service-booking-main` folder (the folder containing `package.json` and `vercel.json`).
+2. Run the local preview and QA checks below. Review the project before publishing.
+3. Either push this project to your existing repository and import that repository in Vercel, **or** deploy from the extracted folder with Vercel CLI without using GitHub. Choose only the account/project you intend to use.
+4. Choose framework **Other**. The included `vercel.json` defines the build command (`npm run build`), output directory (`dist`), Node function and API rewrites. Keep the project root at the folder containing that config. Node runtime: 24.x. Environment variables: none.
+5. Deploy a preview first. Visit the generated deployment URL and append `/api/health`. Expect JSON with `status: "ok"`, `mode: "mock"` and `synthetic: true`. Open `/api/services` and verify 24 records.
+6. Perform the browser QA on the preview URL as well. Promote or deploy to production only after the results are satisfactory. Record the actual URL and actual test evidence.
 
-Example request in PowerShell (the date below is generated seven days from today):
+A Vercel configuration and locally executed function tests are supplied, but **actual cloud deployment and preview verification are pending**.
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/services
-$booking = @{ service_id="SERVICE-0001"; booking_date=(Get-Date).AddDays(7).ToString("yyyy-MM-dd"); available_slot="11:00" } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/bookings -ContentType "application/json" -Body $booking
-```
+Official deployment references: https://vercel.com/docs/functions/runtimes/node-js and https://vercel.com/docs/project-configuration/vercel-json
 
-Status codes: 400 missing/invalid input or unsupported scenario, 404 unknown service/receipt, 405 wrong HTTP method, 413 oversized request, 415 incorrect content type, 422 booking constraint violation, and 503 unavailable mock API/dataset. Requests normally wait about 850 ms, or about 3.4 s in slow test mode, to demonstrate loading states.
+### How hosting works
 
-## Original-to-output workflow
+`npm run build` publishes only the six HTML pages plus CSS, client JS and images in `dist/`. The original inputs, docs, tests and server source are not copied into the public static output. The `api/index.mjs` Vercel web function imports the same request handler used by `npm start`; the rewrites preserve the frontend's same-origin `/api/*` requests. The function includes the generated synthetic JSON fixtures.
 
-```text
-data/task3-original/practice-data.csv  (24 supplied records, unchanged)
-             |
-             | python scripts/build_api_data.py
-             v
-data/task3-working/services.json     (separate, generated working copy)
-             |
-             | server.js — Node.js HTTP mock REST endpoints
-             v
-js/api.js — Fetch API → js/script.js — validate, render, show response states
-```
+| Method | API route | Purpose |
+|---|---|---|
+| GET | /api/health | Check mock API |
+| GET | /api/services | Get 24 supplied services |
+| GET | /api/services/:id | Get a service |
+| POST | /api/bookings | Validate and return a synthetic receipt |
+| GET | /api/bookings/:id | Decode the demo reference |
 
-All seven supplied Task 03 files are preserved in `data/task3-original/`. The four data/validation inputs match Task 02 byte for byte. The generated working JSON exactly matches the supplied mock JSON and retains all five fields. Invalid/missing values are not silently changed. `data/task3-working/invalid.json` contains three supplied records and five explicitly synthetic invalid examples, used only to demonstrate validation. Task 01/02 inputs and evidence remain in their original locations. Rebuild the JSON with `python scripts/build_api_data.py` if needed (Python is not required to run the website).
+Assumption introduced in Task 4: dates and times are interpreted using India Standard Time (Asia/Kolkata) on both server and browser, rather than the machine's local timezone. The supplied time values and service data are unchanged; currency remains unspecified.
 
-## Assumptions and limitations
+Since Vercel functions can restart or run on different instances, Task 3's in-memory receipt map is replaced by a self-contained reference containing a UUID, supplied service ID suffix and demo date. A fresh function can decode it from the same fictional dataset. **This is not an authenticated receipt, persistent booking database, or proof of an actual booking**: a syntactically valid fabricated demo token can be decoded. This is appropriate only for this simulated exercise. There are no real reservations, emails, payments, availability guarantees or stored personal records. The booking API accepts only service ID, date and slot, never names or emails.
 
-| Field | Documented rule |
-|---|---|
-| service_id | Text ID, SERVICE- followed by four digits; unique in the catalogue |
-| name | Supplied fictional **service** name, non-empty |
-| duration_min | Whole minutes, 1–480 |
-| price | Non-negative number; currency unspecified |
-| available_slot | Supplied 24-hour local time; one per service |
-| booking_date | Synthetic added field; valid calendar date, today or later |
+## Inputs and provenance
 
-The listed slot is treated as simulated daily availability; same-day elapsed time is rejected. The Node server and browser are intended to run on the same local clock. This is a simulation: there is no live availability, payment, real reservation, email delivery, account, or customer database. Only the three non-personal booking fields are accepted by POST; fictional contact name and email remain in the frontend and are cleared after confirmation. The server keeps at most 200 synthetic receipts **in memory**; restarting it clears them. Repeated simulated bookings for a slot are permitted. The server is deliberately local-only, bound to 127.0.0.1; production hosting is outside Task 03.
+`data/task4-original/` contains the supplied Task 4 checklist and four supplied CSV/JSON files, preserved unchanged. The four data files exactly match their Task 3 equivalents. The separate Task 4 brief and learning guide were not supplied; the received Task 4 checklist and dashboard were used for the requirements. The working API JSON remains `data/task3-working/services.json`. It matches the supplied practice data and retains all 24 records and five original fields. `invalid.json` contains intentionally invalid synthetic examples for validation. Earlier task files, docs and historic evidence are preserved.
 
-## Demonstrate response states
+## Validation — actual local results
 
-Use the built-in expandable test controls, or these routes relative to http://127.0.0.1:8000/:
-
-| Page | Scenario |
-|---|---|
-| `services.html` | Normal 24 service records |
-| `services.html?api=slow` | Delayed service response / loading |
-| `services.html?dataset=empty` | Empty list |
-| `services.html?dataset=invalid` | Five invalid records reported and excluded |
-| `services.html?dataset=missing` | Missing data response |
-| `services.html?api=error` | 503 error and Retry action |
-| `booking.html?id=SERVICE-0001&booking=slow` | Pending submission / confirmation |
-| `booking.html?booking=error` | 503 booking error, no false confirmation |
-
-Test modes are visibly labeled. Use **Normal** or **Use normal API** to return to the regular demo after intentionally simulated failures. For the booking tests, use a future date, the listed time, and fictional name/email only.
-
-## Validation evidence
-
-Run all Task 03 HTTP and DOM-contract tests (no extra libraries):
+Run from the project root:
 
 ```powershell
 npm test
+npm run test:logic
+npm run test:deploy
+npm run build
 ```
 
-**Observed: 23/23 passed.** The tests use actual local HTTP requests and execute the application's real JavaScript against a minimal DOM contract harness. They cover all 24 supplied data records, normal booking, missing fields, invalid slots/dates, empty/missing datasets, 503 and timeout errors, loading state transitions, duplicate-submit prevention, receipt retrieval, and prevention of personal-data submission. The first three cases correspond directly to the supplied validation template. The runner uses a fixed synthetic clock and shortened server delays to make its evidence reproducible.
+| Check | Observed |
+|---|---|
+| Actual local HTTP and frontend DOM-contract regression tests | 23/23 passed |
+| Booking logic regression tests | 11/11 passed |
+| Build and direct Vercel web-handler checks | 6/6 passed |
+| Static links and unique HTML IDs | 6/6 pages passed |
+| Real browser mobile, keyboard, layout, motion and network retry | Pending: browser executable unavailable here |
+| Live Vercel preview | Pending owner deployment |
 
-- `validation/task3/validation-results.csv` — completed template with expected and observed results and pass/fail.
-- `validation/task3/test-log.txt` — recorded test evidence.
-- `tests/api_tests.js`, `tests/dom_harness.js` — reproducible HTTP / frontend logic checks.
-- `npm run test:logic` — original booking validation regression tests, **11/11 passed**.
+Recorded expected/observed results and logs are in `validation/task4/`, including `validation-results.csv`, `test-log.txt`, `deployment-validation-results.csv`, `deployment-test-log.txt`, `static-check-log.txt` and `logic/`. Data validation includes normal, missing/empty and constraint-violation cases. The handler passed a mock booking lookup using a fresh function instance. A local handler test is not the same as a real Vercel deployment, and the DOM harness does not render CSS or prove keyboard accessibility.
 
-**Real browser verification is pending in this environment**: there is no available local Chromium executable. DOM-contract checks do not render the interface or measure visual layout/accessibility. To generate optional real browser screenshots and a separate report, leave `npm start` running and open a second terminal:
+## Browser QA — run before submitting
+
+With `npm start` running, in a second terminal:
 
 ```powershell
 python -m pip install playwright
 python -m playwright install chromium
-python tests/task3_browser_tests.py
+python tests/task4_browser_tests.py
 ```
 
-The browser script writes `validation/task3/browser-validation-results.csv`, `browser-test-log.txt` and `browser-evidence/`. Only report tests as passed if they actually pass. The earlier Task 01 screenshot evidence remains historical; the earlier Task 02 browser script can be run against the current Node server with its base URL argument, but its current browser results are not claimed here.
+To check the deployed preview:
 
-## Previous tasks
+```powershell
+python tests/task4_browser_tests.py https://YOUR-PREVIEW-URL.vercel.app/
+```
 
-- [Task 02 baseline documentation and original Task 01 report](docs/task2-baseline.md).
-- Task 01: responsive service pages.
-- Task 02: booking form and validation.
-- Task 03: mock service and booking API integration with loading and error states.
+The script writes measured browser results and screenshots into `validation/task4/`. Run and inspect them; never mark an unobserved test as passed. See [manual QA and deployment checklist](docs/task4-qa.md).
+
+## Previous task baselines
+
+- [Task 2 baseline and Task 1 report](docs/task2-baseline.md)
+- [Task 3 baseline](docs/task3-baseline.md) (historical local-only design and results)

@@ -1,0 +1,97 @@
+Task 4 — localhost HTTP and frontend DOM-contract validation
+Fixed synthetic clock: 2026-12-31 12:00 IST. Shortened API delays only for tests.
+No real data. DOM harness does not render a real browser or check CSS/visual appearance.
+
+T01 | PASS | Normal input: service list and valid booking
+Expected: GET 200 exact 24 CSV records; POST 201 correct mock receipt
+Observed: {"status":200,"count":24,"exactMatch":true} | {"status":201,"service":"SERVICE-0001","price":306,"duration":84,"slot":"11:00","reference":"DEMO-1BDA4C68-A421-41BE-A798-8A999CEF9CD2-0001-2027-01-07"}
+
+T02 | PASS | Missing or empty input
+Expected: POST {} returns 400 with three required-field messages
+Observed: {"status":400,"data":{"error":{"code":"MISSING_FIELDS","message":"Complete the required booking fields.","fields":{"service_id":"This field is required.","booking_date":"This field is required.","available_slot":"This field is required."}}},"location":null}
+
+T03 | PASS | Constraint violation: unsupported slot
+Expected: POST mismatched slot returns 422 with corrective message
+Observed: {"status":422,"data":{"error":{"code":"INVALID_BOOKING","message":"Correct the booking details and try again.","fields":{"available_slot":"Choose the supplied time (11:00)."}}},"location":null}
+
+T04 | PASS | Service detail
+Expected: GET SERVICE-0013 returns exact matching record
+Observed: {"status":200,"data":{"service":{"service_id":"SERVICE-0013","name":"Sample C","duration_min":85,"price":433,"available_slot":"09:00"},"synthetic":true},"location":null}
+
+T05 | PASS | Unknown service
+Expected: GET and POST unknown service return 404
+Observed: {"get":404,"post":404,"code":"SERVICE_NOT_FOUND"}
+
+T06 | PASS | Empty service dataset
+Expected: GET 200 with zero records
+Observed: {"status":200,"data":{"services":[],"count":0,"synthetic":true},"location":null}
+
+T07 | PASS | Missing service dataset
+Expected: GET 503 with data unavailable error
+Observed: {"status":503,"data":{"error":{"code":"DATA_UNAVAILABLE","message":"The service dataset could not be loaded.","fields":{}}},"location":null}
+
+T08 | PASS | Invalid input records
+Expected: API exposes intentionally invalid records unchanged, no silent replacements
+Observed: {"status":200,"count":8,"invalidRows":[{"service_id":"SERVICE-9001","name":"Sample A","duration_min":-15,"price":120,"available_slot":"11:00"},{"service_id":"SERVICE-9002","name":"Sample B","duration_min":40,"price":"abc","available_slot":"09:00"},{"service_id":"SERVICE-9003","name":"Sample C","duration_min":0,"price":90,"available_slot":"15:30"},{"service_id":"SERVICE-9004","name":"","duration_min":30,"price":75,"available_slot":"11:00"},{"service_id":"SERVICE-9005","name":"Sample A","duration_min":25,"price":60,"available_slot":"25:99"}]}
+
+T09 | PASS | Past booking and elapsed slot
+Expected: Past date and elapsed same-day slot are both rejected
+Observed: {"past":{"code":"INVALID_BOOKING","message":"Correct the booking details and try again.","fields":{"booking_date":"Choose today or a future date."}},"elapsed":{"code":"INVALID_BOOKING","message":"Correct the booking details and try again.","fields":{"available_slot":"This time has passed today. Choose a future date."}}}
+
+T10 | PASS | Invalid calendar date
+Expected: Nonexistent calendar date rejected
+Observed: {"status":422,"data":{"error":{"code":"INVALID_BOOKING","message":"Correct the booking details and try again.","fields":{"booking_date":"Choose a valid calendar date."}}},"location":null}
+
+T11 | PASS | Malformatted JSON
+Expected: POST malformed JSON returns 400, no server crash
+Observed: {"status":400,"data":{"error":{"code":"INVALID_JSON","message":"Send a valid JSON object.","fields":{}}},"location":null}
+
+T12 | PASS | Unexpected personal fields prohibited
+Expected: Server refuses extra name/email fields
+Observed: {"status":400,"code":"UNEXPECTED_FIELDS"}
+
+T13 | PASS | Booking receipt lookup
+Expected: GET previously created receipt; unknown receipt returns 404
+Observed: {"retrieval":200,"reference":"DEMO-1BDA4C68-A421-41BE-A798-8A999CEF9CD2-0001-2027-01-07","unknown":404}
+
+T14 | PASS | HTTP method and body constraints
+Expected: GET /api/bookings 405; wrong content type 415
+Observed: {"method":405,"contentType":415}
+
+T15 | PASS | Service and booking API failure
+Expected: Both deliberate outages produce 503
+Observed: {"service":503,"booking":503,"code":"SIMULATED_FAILURE"}
+
+T16 | PASS | Frontend client async loading state
+Expected: Actual HTTP list request remains pending; phases loading → success
+Observed: {"pending":["loading"]} | {"completed":["loading","success"],"count":24}
+
+T17 | PASS | Client failure and timeout
+Expected: HTTP failure emits loading → error; actual slow request times out
+Observed: {"phases":["loading","error"],"status":503,"code":"SIMULATED_FAILURE"} | {"timeout":"TIMEOUT","message":"The API request timed out. Please try again."}
+
+T18 | PASS | Static frontend and API script
+Expected: Same-origin pages, API client, stylesheet served; private input and server source not served
+Observed: {"pagesAndAssets":8,"serverSource":404,"originalInput":404}
+
+T19 | PASS | Frontend service list integration (DOM harness)
+Expected: Actual page script shows pending state, then renders 24 results from GET
+Observed: {"initial":"loading","catalogHidden":true,"loadingMarkup":true} | {"final":"success","count":"Showing 24 of 24 services","requests":["/api/services?simulate=slow"]}
+
+T20 | PASS | Frontend empty, API failure and invalid records (DOM harness)
+Expected: Empty and failed catalog hidden with messages; invalid rows excluded with notice
+Observed: {"route":"services.html?dataset=empty","status":"empty","valid":0,"catalogHidden":true,"notice":"No services are available yet  The service list is empty at the moment. Please check back soon."} | {"route":"services.html?api=error","status":"missing","valid":0,"catalogHidden":true,"notice":"Service data could not be loaded  The mock API is temporarily unavailable. Please try again.  Retry"} | {"route":"services.html?dataset=invalid","status":"ok","valid":3,"catalogHidden":false,"notice":"5 records were skipped  They do not meet the data rules, so they are not listed below.   Show 5 skipped records    SERVICE-9001 : duration_min must be"}
+
+T21 | PASS | Frontend detail endpoint (DOM harness)
+Expected: Page gets list and detail; selected service displayed
+Observed: ["/api/services","/api/services/SERVICE-0013"]
+
+T22 | PASS | Frontend booking pending, duplicate click and privacy (DOM harness)
+Expected: POST pending disables inputs; repeated click sends one POST; receipt shown; name/email never sent
+Observed: {"pending":"loading","disabled":true,"visibleStatus":true} | {"posts":1,"payloadKeys":["service_id","booking_date","available_slot"],"status":"success","reference":"DEMO-A0A0DA87-684A-46D7-827D-FCE7313A8F65-0001-2027-01-07","successVisible":true} | Receipt verified by the API (demo format only): confirmed · 2027-01-07 at 11:00.
+
+T23 | PASS | Frontend missing and failed booking recovery (DOM harness)
+Expected: Empty request stays local; 503 preserves form; normal retry confirms
+Observed: {"emptyPostCount":0,"validationVisible":true} | {"failedState":"error","formVisible":true,"successVisible":false,"errorText":"Booking could not be confirmed The mock API is temporarily unavailable. Please try again."} | {"retryState":"success","successVisible":true}
+
+23/23 passed

@@ -1,158 +1,5 @@
-/* ==========================================================================
-   Servora - motion layer
-   Everything here is progressive enhancement:
-   - hidden "before reveal" states only exist under html.fx, which an inline script
-     adds ONLY when the visitor has not asked for reduced motion (and removes again
-     if effects.js fails to start), so content can never get stuck invisible;
-   - pointer effects are switched on by effects.js only for fine pointers with hover;
-   - prefers-reduced-motion: reduce also kills all animation/transition at the end of
-     style.css.
-   ========================================================================== */
-
-/* ---------- 1. Scroll reveals ---------- */
-.fx [data-reveal],
-.fx .reveal {
-  opacity: 0;
-  transform: translate3d(0, 34px, 0);
-  transition: opacity 0.9s var(--ease), transform 1.05s var(--ease);
-  transition-delay: calc(var(--d, 0) * 1ms);
-}
-.fx [data-reveal="fade"] {
-  transform: none;
-}
-.fx [data-reveal="left"] {
-  transform: translate3d(-44px, 0, 0);
-}
-.fx [data-reveal="right"] {
-  transform: translate3d(44px, 0, 0);
-}
-.fx [data-reveal="scale"] {
-  transform: scale(0.94);
-}
-.fx [data-reveal].is-visible,
-.fx .reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-/* Staggered children: the container is observed, the children cascade in */
-.fx [data-stagger] > * {
-  opacity: 0;
-  transform: translate3d(0, 36px, 0);
-  transition: opacity 0.8s var(--ease), transform 1s var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-.fx [data-stagger].is-visible > * {
-  opacity: 1;
-  transform: none;
-}
-
-/* ---------- 2. Text reveal (words slide up out of a mask) ---------- */
-.w {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding: 0.05em 0.08em 0.16em 0.02em;
-  margin: -0.05em -0.08em -0.16em -0.02em;
-}
-.wi {
-  display: inline-block;
-}
-.fx [data-split] .wi {
-  transform: translate3d(0, 115%, 0) rotate(3deg);
-  transform-origin: left bottom;
-  transition: transform 1.1s var(--ease);
-  transition-delay: calc(var(--i, 0) * 65ms);
-}
-.fx [data-split].is-visible .wi {
-  transform: none;
-}
-
-/* ---------- 3. Loading screen + page transitions (one shared curtain) ---------- */
-.curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  background: var(--navy);
-  color: var(--white);
-  pointer-events: none;
-  visibility: hidden;
-  transform: translate3d(0, 101%, 0);
-}
-.curtain-logo {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7vw, 4rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1;
-}
-.curtain-logo span {
-  color: var(--coral);
-}
-.curtain-bar {
-  position: relative;
-  display: block;
-  width: 96px;
-  height: 2px;
-  margin-top: 1.4rem;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.16);
-}
-.curtain-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--coral);
-  transform: translateX(-100%);
-  animation: curtainBar 1.1s var(--ease-in-out) infinite;
-}
-/* first visit of the session / arriving through a page transition: start covered */
-html.is-intro .curtain,
-html.is-entering .curtain {
-  visibility: visible;
-  transform: none;
-  /* failsafe: even if JS never lifts the curtain, it disappears on its own */
-  animation: curtainFailsafe 0.01s linear 4s forwards;
-}
-html.is-intro .curtain-logo {
-  animation: logoIn 0.8s var(--ease) both;
-}
-html.is-intro.is-revealed .curtain,
-html.is-entering.is-revealed .curtain {
-  transform: translate3d(0, -101%, 0);
-  visibility: hidden;
-  transition: transform 0.85s var(--ease-in-out), visibility 0s linear 0.85s;
-}
-html.is-entering.is-revealed .curtain {
-  transition-duration: 0.65s, 0s;
-  transition-delay: 0s, 0.65s;
-}
-/* leaving: curtain rises from the bottom, then the browser navigates */
-html.is-leaving .curtain {
-  visibility: visible;
-  transform: none;
-  transition: transform 0.45s var(--ease-in-out);
-}
-@keyframes curtainBar {
-  to {
-    transform: translateX(100%);
-  }
-}
-@keyframes logoIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-}
-@keyframes curtainFailsafe {
-  to {
-    visibility: hidden;
-    opacity: 0;
-  }
-}
-
+/* Servora Task 4: subtle and accessible motion. Content is never hidden waiting for JS. */
+.curtain { display:none; }
 /* ---------- 15. Scroll progress ---------- */
 .scroll-progress {
   position: fixed;
@@ -170,78 +17,6 @@ html.is-leaving .curtain {
   box-shadow: 0 0 12px rgba(232, 124, 104, 0.7);
   transform-origin: 0 50%;
   transform: scaleX(var(--p, 0));
-}
-
-/* ---------- 2. Custom cursor (created only for fine pointers with hover) ---------- */
-html.has-cursor,
-html.has-cursor * {
-  cursor: none !important;
-}
-html.has-cursor input[type="text"],
-html.has-cursor input[type="email"],
-html.has-cursor input[type="search"],
-html.has-cursor textarea {
-  cursor: text !important;
-}
-.cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 400;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.cursor.is-active {
-  opacity: 1;
-}
-.cursor.is-text {
-  opacity: 0;
-}
-.cursor-ring,
-.cursor-dot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  will-change: transform;
-}
-.cursor-ring span {
-  position: absolute;
-  left: -19px;
-  top: -19px;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1.5px solid var(--navy);
-  box-shadow: 0 0 0 1.5px var(--cream);
-  transition: transform 0.45s var(--ease), background-color 0.3s, border-color 0.3s;
-}
-.cursor-dot span {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--coral);
-  box-shadow: 0 0 0 1.5px var(--navy), 0 0 0 3px var(--cream);
-  transition: transform 0.3s var(--ease-spring);
-}
-.cursor.is-link .cursor-ring span {
-  transform: scale(1.75);
-  background: rgba(232, 124, 104, 0.22);
-  border-color: var(--coral-ink);
-}
-.cursor.is-link .cursor-dot span {
-  transform: scale(0.5);
-}
-.cursor.is-down .cursor-ring span {
-  transform: scale(0.8);
-}
-.cursor.is-link.is-down .cursor-ring span {
-  transform: scale(1.4);
 }
 
 /* ---------- 11. Floating contact button ---------- */
@@ -294,46 +69,7 @@ html.has-cursor textarea {
   margin-left: 0.75rem;
   opacity: 1;
 }
-.fab::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 2px solid var(--coral);
-  opacity: 0;
-  pointer-events: none;
-  animation: fabPulse 3.4s ease-out 2s infinite;
-}
-.fab:hover::after,
-.fab:focus-visible::after {
-  animation: none;
-}
-.fx .fab {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.85);
-}
-.fx.is-ready .fab {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.8s var(--ease) 1.2s, transform 0.9s var(--ease-spring) 1.2s, box-shadow 0.4s var(--ease), background-color 0.25s;
-}
-.fx.is-ready .fab:hover,
-.fx.is-ready .fab:focus-visible {
-  transform: translateY(-4px);
-  transition-delay: 0s;
-}
-@keyframes fabPulse {
-  0% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-
+@media (hover: none) { .fab:hover { transform:none; } }
 /* ---------- 14. Animated backgrounds ---------- */
 .bg-shapes {
   position: absolute;
@@ -353,7 +89,6 @@ html.has-cursor textarea {
   position: absolute;
   display: block;
   border-radius: 50%;
-  will-change: transform;
 }
 .shape.ring {
   border: 1.5px solid var(--shape-line);
@@ -374,65 +109,36 @@ html.has-cursor textarea {
   height: 34rem;
   right: -11rem;
   top: -12rem;
-  animation: driftA 28s ease-in-out infinite alternate;
 }
 .s2 {
   width: 20rem;
   height: 20rem;
   left: -7rem;
   bottom: -6rem;
-  animation: driftB 32s ease-in-out infinite alternate;
 }
 .s3 {
   width: 14px;
   height: 14px;
   left: 46%;
   top: 14%;
-  animation: driftC 14s ease-in-out infinite alternate;
 }
 .s4 {
   width: 26rem;
   height: 26rem;
   right: 8%;
   bottom: -14rem;
-  animation: driftA 36s ease-in-out infinite alternate-reverse;
 }
 .s5 {
   width: 9rem;
   height: 9rem;
   left: 8%;
   top: 8%;
-  animation: driftSpin 40s linear infinite;
 }
 .s6 {
   width: 10px;
   height: 10px;
   right: 14%;
   bottom: 22%;
-  animation: driftC 11s ease-in-out infinite alternate-reverse;
-}
-.bg-shapes.is-off .shape {
-  animation-play-state: paused;
-}
-@keyframes driftA {
-  to {
-    transform: translate3d(-36px, 44px, 0) rotate(8deg);
-  }
-}
-@keyframes driftB {
-  to {
-    transform: translate3d(48px, -38px, 0) scale(1.08);
-  }
-}
-@keyframes driftC {
-  to {
-    transform: translate3d(26px, -32px, 0);
-  }
-}
-@keyframes driftSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 /* subtle paper grain (static, one tiny tiled SVG) */
 .grain::after {
@@ -449,85 +155,6 @@ html.has-cursor textarea {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---------- Hero choreography ---------- */
-.fx .hero-art .dial .arc {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-}
-.fx.is-ready .hero-art .dial .arc {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 2.4s var(--ease-in-out) 0.5s;
-}
-.fx .hero-art .dial .marker {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0);
-}
-.fx.is-ready .hero-art .dial .marker {
-  transform: scale(1);
-  transition: transform 0.8s var(--ease-spring) calc(1s + var(--i, 0) * 0.3s);
-}
-.dial .pulse {
-  animation: dialPulse 3s ease-out infinite;
-  animation-delay: calc(var(--i, 0) * 0.9s);
-}
-.dial .minute {
-  transform-origin: 200px 200px;
-  animation: dialSpin 180s linear infinite;
-}
-.fx .hero-art .slot-card,
-.fx .hero-art .orb {
-  opacity: 0;
-}
-.fx.is-ready .hero-art .slot-card,
-.fx.is-ready .hero-art .orb {
-  opacity: 1;
-  transition: opacity 0.9s var(--ease) calc(0.8s + var(--i, 0) * 0.2s);
-}
-.fx.is-ready .hero-art .slot-card {
-  animation: float 7s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i, 0) * -2.3s);
-}
-@keyframes float {
-  from {
-    translate: 0 -7px;
-  }
-  to {
-    translate: 0 9px;
-  }
-}
-@keyframes dialPulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(3.2);
-    opacity: 0;
-  }
-}
-@keyframes dialSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ---------- Service list entrance (re-runs on every filter change, kept short) ---------- */
-.fx #results > li {
-  animation: cardIn 0.75s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-.fx:not(.is-ready) #results > li {
-  animation: none;
-  opacity: 0;
-}
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-  }
-}
-
 /* ---------- Marquee ---------- */
 .marquee {
   position: relative;
@@ -541,8 +168,6 @@ html.has-cursor textarea {
 }
 .marquee-track {
   display: inline-flex;
-  animation: marquee 42s linear infinite;
-  will-change: transform;
 }
 .marquee:hover .marquee-track {
   animation-play-state: paused;
@@ -565,88 +190,36 @@ html.has-cursor textarea {
   background: var(--coral);
   flex: none;
 }
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
 
-/* ---------- Smaller screens: shorter travel, quicker ---------- */
-@media (max-width: 760px) {
-  .fx [data-reveal],
-  .fx .reveal {
-    transform: translate3d(0, 22px, 0);
-    transition-duration: 0.7s, 0.85s;
-  }
-  .fx [data-reveal="left"],
-  .fx [data-reveal="right"] {
-    transform: translate3d(0, 22px, 0);
-  }
-  .fx [data-stagger] > * {
-    transform: translate3d(0, 24px, 0);
-  }
-  .s1 {
-    width: 22rem;
-    height: 22rem;
-    right: -9rem;
-    top: -8rem;
-  }
-  .s4 {
-    width: 16rem;
-    height: 16rem;
-  }
-  .fab {
-    height: 56px;
-    min-width: 56px;
-    padding: 0 16px;
-  }
-}
+.marquee-track {display:flex;justify-content:center;width:100%;}
+.marquee-group {flex-wrap:wrap;justify-content:center;row-gap:.3rem;max-width:100%;}
+.marquee-group:nth-child(2) {display:none;}
+.marquee {white-space:normal;}
 
-/* ---------- Generic helpers added with the pages ---------- */
-/* Scroll parallax target: wrapper that only ever carries the translate */
-[data-parallax] {
-  transform: translate3d(0, var(--py, 0px), 0);
-  will-change: transform;
-}
-/* magnetic nav CTA */
-.nav-list .nav-cta a {
-  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
-}
-.nav-indicator.is-idle {
-  opacity: 0 !important;
-}
-/* detail-page clock hands sweep to the listed slot once the page is ready */
-.fx .clock:not(.is-set) .hand {
-  transform: none;
-}
-
-/* ---------- Reduced motion: the marquee becomes a static, centred strip ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-    transform: none;
-    display: flex;
-    justify-content: center;
-    width: 100%;
+/* A short entrance plays once as each section becomes visible. Focus cancels the motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-enter {animation: servora-enter 470ms var(--ease) both; animation-delay: var(--motion-delay,0ms);}
+  .motion-enter:focus-within, .motion-enter:focus-visible {animation:none;}
+  @keyframes servora-enter {
+    from {opacity:.35; translate:0 14px;}
+    to {opacity:1; translate:0 0;}
   }
-  .marquee-group {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0.3rem;
-    max-width: 100%;
-  }
-  .marquee-group:nth-child(2) {
-    display: none;
-  }
-  .marquee {
-    white-space: normal;
+  .hero-art .slot-card {animation: servora-float 1.8s var(--ease-in-out) 1;}
+  @keyframes servora-float {0%,100% {translate:0 0;} 50% {translate:0 -7px;}}
+  .hero-art .dial .arc {animation: servora-arc 1.15s var(--ease) both;}
+  @keyframes servora-arc {from {stroke-dasharray:100;stroke-dashoffset:100;} to {stroke-dasharray:100;stroke-dashoffset:0;}}
+  #booking-success:not([hidden]), #form-success:not([hidden]) {animation:servora-enter 350ms var(--ease) both;}
+  @media (max-width:760px) {
+    .motion-enter {animation-duration:350ms;animation-delay:0ms;}
   }
 }
-
-/* Decorative dots can land on headline text once the layout reflows: drop them below desktop width. */
-@media (max-width: 1100px) {
-  .hero .shape.dot,
-  .page-hero .shape.dot {
-    display: none;
-  }
+@media (max-width:760px) {
+  .s1 {width:22rem;height:22rem;right:-9rem;top:-8rem;}
+  .s4 {width:16rem;height:16rem;}
+  .fab {height:56px;min-width:56px;padding:0 16px;}
 }
+@media (max-width:1100px) {
+  .hero .shape.dot,.page-hero .shape.dot {display:none;}
+}
+/* Long demo references wrap on narrow screens. */
+.booking-ref, #booking-reference {overflow-wrap:anywhere;}

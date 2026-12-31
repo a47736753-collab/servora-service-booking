@@ -257,7 +257,7 @@
       });
     }
     var top = $(".to-top");
-    if (top) top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    if (top) top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); });
     initFaq();
   }
 
@@ -612,10 +612,16 @@
     form.hidden = false;
   }
 
+  function demoClock(now) {
+    var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+    var p = {};
+    parts.forEach(function(part) { p[part.type] = part.value; });
+    return {date:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute};
+  }
   /* Reused by the booking form and the standalone validation tests. */
   function validateBookingField(id, value, service, date, now, badDate) {
     var v = String(value || "").trim();
-    var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    var clock = demoClock(now), today = clock.date;
     if (id === "b-service") return service && service.service_id === v ? "" : "Choose a service from the list.";
     if (id === "b-date") {
       if (badDate || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return "Choose a valid booking date.";
@@ -626,7 +632,7 @@
     if (id === "b-slot") {
       if (!service) return "Choose a service first, then its available time.";
       if (v !== service.available_slot) return "Choose the available time for this service (" + service.available_slot + ").";
-      if (date === today && v <= String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0")) return "This time has passed today. Choose a future date.";
+      if (date === today && v <= clock.time) return "This time has passed today. Choose a future date.";
     }
     if (id === "b-name" && (v.length < 2 || v.length > 80)) return "Enter a fictional name with 2–80 characters.";
     if (id === "b-email" && (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))) return "Enter a valid fictional email, for example alex@example.com.";
@@ -642,7 +648,7 @@
     var ids = ["b-service", "b-date", "b-slot", "b-name", "b-email"];
     var attempted = false;
     function localDate(now) {
-      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      return demoClock(now).date;
     }
     function selected() { return state.valid.find(function (s) { return s.service_id === service.value; }); }
     function option(value, label) {
@@ -768,7 +774,7 @@
       try {
         var saved = await getAPI().getBooking(checking.booking_id);
         if (receipt !== checking) return;
-        receiptStatus.textContent = "Receipt verified by the API: " + saved.status + " · " + saved.booking_date + " at " + saved.available_slot + ".";
+        receiptStatus.textContent = "Receipt verified by the API (demo format only): " + saved.status + " · " + saved.booking_date + " at " + saved.available_slot + ".";
       } catch (error) {
         if (receipt === checking) receiptStatus.textContent = error.message || "Receipt could not be retrieved. Try again.";
       } finally { if (receipt === checking) receiptButton.disabled = false; }

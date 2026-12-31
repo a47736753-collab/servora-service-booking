@@ -1,0 +1,6 @@
+PASS about.html: local links/assets exist and IDs are unique.
+PASS booking.html: local links/assets exist and IDs are unique.
+PASS contact.html: local links/assets exist and IDs are unique.
+PASS index.html: local links/assets exist and IDs are unique.
+PASS service-details.html: local links/assets exist and IDs are unique.
+PASS services.html: local links/assets exist and IDs are unique.

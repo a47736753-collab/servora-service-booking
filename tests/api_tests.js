@@ -1,4 +1,4 @@
-/* Task 3 validation: real localhost HTTP requests plus actual frontend JS in a DOM contract harness.
+/* Task 4 regression validation: real localhost HTTP requests plus actual frontend JS in a DOM contract harness.
  * No browser layout or screenshots are claimed by this test suite. No real personal inputs.
  */
 "use strict";
@@ -10,7 +10,7 @@ const API = require("../js/api");
 const {mount} = require("./dom_harness");
 
 const ROOT = path.resolve(__dirname, "..");
-const OUT = path.join(ROOT,"validation/task3");
+const OUT = path.join(ROOT,"validation/task4");
 fs.mkdirSync(OUT,{recursive:true});
 const csv = fs.readFileSync(path.join(ROOT,"data/task3-original/practice-data.csv"),"utf8").trim().split(/\r?\n/);
 const supplied = csv.slice(1).map(line=>{
@@ -34,7 +34,7 @@ const observe=x=>observations.push(typeof x==="string"?x:JSON.stringify(x));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 (async()=>{
-  const server=createServer({delayMs:45,slowMs:250,now:()=>new Date(2026,11,31,12,0)});
+  const server=createServer({delayMs:45,slowMs:250,now:()=>new Date("2026-12-31T12:00:00+05:30")});
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base="http://127.0.0.1:"+server.address().port+"/";
   const client=API.createClient({baseUrl:base+"api/"});
@@ -168,7 +168,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
   fs.writeFileSync(path.join(OUT,"validation-results.csv"),fields.join(",")+"\n"+results.map(r=>fields.map(f=>quote(r[f])).join(",")).join("\n")+"\n");
   const passed=results.filter(r=>r.pass_fail==="PASS").length;
-  const log=["Task 3 — localhost HTTP and frontend DOM-contract validation","Fixed synthetic clock: 2026-12-31 12:00 local. Shortened API delays only for tests.","No real data. DOM harness does not render a real browser or check CSS/visual appearance.","",...results.map(r=>r.test_id+" | "+r.pass_fail+" | "+r.test_case+"\nExpected: "+r.expected+"\nObserved: "+r.observed+"\n"),passed+"/"+results.length+" passed"].join("\n");
+  const log=["Task 4 — localhost HTTP and frontend DOM-contract validation","Fixed synthetic clock: 2026-12-31 12:00 IST. Shortened API delays only for tests.","No real data. DOM harness does not render a real browser or check CSS/visual appearance.","",...results.map(r=>r.test_id+" | "+r.pass_fail+" | "+r.test_case+"\nExpected: "+r.expected+"\nObserved: "+r.observed+"\n"),passed+"/"+results.length+" passed"].join("\n");
   fs.writeFileSync(path.join(OUT,"test-log.txt"),log+"\n");
   console.log(passed+"/"+results.length+" passed");
   process.exitCode=passed===results.length?0:1;
