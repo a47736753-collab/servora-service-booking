@@ -1,14 +1,9 @@
 /* Servora - behaviour for all pages.
  *
- * Data flow:  data/practice-data.csv --(scripts/build_data.py)--> data/services.js
- *             --(<script>)--> window.SERVORA_DATA --(validate)--> render
- *
- * Nothing is silently repaired: a record that breaks a documented constraint is
- * excluded from the listing and reported to the visitor (see validateRecord).
- *
- * Test hook (documented in README): add ?dataset=empty | invalid | missing to any
- * page to swap in a synthetic dataset from data/test/. A banner is always shown
- * when a test dataset is active so it can never be mistaken for real data.
+ * Task 3 data flow: supplied CSV → generated JSON → local Node mock REST API
+ * → fetch() via js/api.js → validate records → render. Booking is an async POST
+ * with an API receipt; no real reservations and no name/email transmission.
+ * The dataset and API test modes are always labeled on screen.
  */
 (function () {
   "use strict";
@@ -120,17 +115,43 @@
     return out;
   }
 
-  function loadData() {
-    var ds = params().get("dataset");
-    if (!ds || !/^[a-z0-9-]+$/.test(ds)) return Promise.resolve({ raw: window.SERVORA_DATA, dataset: null });
-    return new Promise(function (resolve) {
-      window.SERVORA_DATA = undefined;
-      var s = document.createElement("script");
-      s.src = "data/test/" + ds + ".js";
-      s.onload = function () { resolve({ raw: window.SERVORA_DATA, dataset: ds }); };
-      s.onerror = function () { resolve({ raw: undefined, dataset: ds }); };
-      document.head.appendChild(s);
-    });
+  var apiClient;
+  function getAPI() {
+    if (!apiClient) apiClient = window.ServoraAPI.createClient();
+    return apiClient;
+  }
+  function loadingMarkup(label, nested) {
+    return '<div class="api-loading"' + (nested ? "" : ' role="status"') + '><span class="api-spinner" aria-hidden="true"></span><span>' + esc(label) + '</span></div>';
+  }
+  function setLoading(page, phase) {
+    var target = { home: "#home-status", services: "#data-status", details: "#detail", booking: "#booking-data-status", contact: "#contact-data-status" }[page];
+    var host = target && $(target);
+    var main = $("#main");
+    if (main) main.setAttribute("data-api-state", phase);
+    if (host) host.innerHTML = phase === "loading" ? loadingMarkup(page === "details" ? "Loading service details from the mock API…" : "Loading services from the mock API…") : "";
+    if (page === "services") $("#catalog").hidden = phase !== "success";
+  }
+  async function loadData(page) {
+    var p = params(), ds = p.get("dataset") || "", simulation = p.get("api") || "";
+    if (page === "about") return { raw: [], dataset: "" };
+    var settings = { dataset: ds, simulate: simulation };
+    try {
+      var records = await window.ServoraAPI.withState(async function () {
+        if (location.protocol === "file:") throw new window.ServoraAPI.ApiError("Start the local mock API with npm start and open http://127.0.0.1:8000/.", 0, "NETWORK_ERROR");
+        var values = await getAPI().listServices(settings);
+        // Details retain comparison data from the list and request the specific service.
+        var id = p.get("id");
+        if (page === "details" && id && values.some(function(s) { return s && s.service_id === id; })) {
+          var detail = await getAPI().getService(id, settings);
+          values = values.map(function(s) { return s && s.service_id === id ? detail : s; });
+        }
+        return values;
+      }, function(phase) { setLoading(page, phase); });
+      return { raw: records, dataset: ds };
+    } catch (error) {
+      setLoading(page, "error");
+      return { raw: undefined, dataset: ds, apiError: error };
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -139,7 +160,7 @@
   function statusNotice(state) {
     if (state.status === "missing") {
       return '<div class="notice notice-error" role="alert"><h2>Service data could not be loaded</h2>' +
-        "<p>The service list is unavailable right now. Please refresh the page; if the problem continues, contact us.</p></div>";
+        "<p>" + esc(state.apiError && state.apiError.message || "The service list is unavailable right now.") + '</p><button type="button" class="btn btn-ghost btn-sm" data-api-retry>Retry</button></div>';
     }
     if (state.status === "empty") {
       return '<div class="empty-state" role="status"><div class="glyph" aria-hidden="true">' + iconCalendar() + "</div>" +
@@ -167,15 +188,22 @@
       invalidDetails(state) + "</div>";
   }
   function testBanner(dataset) {
-    if (!dataset) return;
+    var p = params(), simulation = p.get("api"), booking = p.get("booking");
+    if (!dataset && !simulation && !booking) return;
+    var labels = [];
+    if (dataset) labels.push("dataset=" + dataset);
+    if (simulation) labels.push("services=" + simulation);
+    if (booking) labels.push("booking=" + booking);
+    var reset = new URL(location.href);
+    ["dataset","api","booking"].forEach(function(key) { reset.searchParams.delete(key); });
     var el = document.createElement("div");
     el.className = "notice notice-warn";
     el.setAttribute("role", "region");
-    el.setAttribute("aria-label", "Test dataset notice");
+    el.setAttribute("aria-label", "Mock API test notice");
     el.style.margin = "0";
     el.style.borderRadius = "0";
-    el.innerHTML = '<div class="wrap"><strong>Test dataset active:</strong> <code>' + esc(dataset) + "</code> (synthetic input for validation, not the supplied data). " +
-      '<a href="' + esc(location.pathname.split("/").pop() || "index.html") + '">Use real data</a></div>';
+    el.innerHTML = '<div class="wrap"><strong>Mock API test mode:</strong> ' + esc(labels.join(" · ")) +
+      ' (synthetic test scenario). <a href="' + esc(reset.href) + '">Use normal API</a></div>';
     var header = $(".site-header");
     if (header) header.parentNode.insertBefore(el, header.nextSibling);
   }
@@ -322,6 +350,7 @@
       return;
     }
     statusEl.innerHTML = invalidNotice(state);
+    root.hidden = false;
 
     var all = state.valid;
     var typeNames = unique(all.map(function (s) { return s.name; })).sort();
@@ -404,6 +433,8 @@
       if (sortSel.value !== "id") np.set("sort", sortSel.value);
       var ds = params().get("dataset");
       if (ds) np.set("dataset", ds);
+      var scenario = params().get("api");
+      if (scenario) np.set("api", scenario);
       var qs = np.toString();
       try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "")); } catch (e) { /* file:// in some browsers */ }
     }
@@ -469,13 +500,13 @@
     var host = $("#detail");
     if (!host) return;
     var id = params().get("id");
-    function stop(title, body) {
+    function stop(title, body, retry) {
       host.innerHTML = '<div class="empty-state" role="status"><div class="glyph" aria-hidden="true">' + iconSearch() + "</div><h1>" + esc(title) +
-        "</h1><p>" + body + '</p><a class="btn btn-primary" href="services.html">Browse all services <span class="arrow" aria-hidden="true">\u2192</span></a></div>';
+        "</h1><p>" + body + '</p>' + (retry ? '<button class="btn btn-ghost btn-sm" type="button" data-api-retry>Retry</button> ' : "") + '<a class="btn btn-primary" href="services.html">Browse all services <span class="arrow" aria-hidden="true">\u2192</span></a></div>';
       document.title = title + " \u2013 Servora";
     }
     if (state.status === "missing" || state.status === "empty") {
-      stop(state.status === "missing" ? "Service data could not be loaded" : "No services are available yet", "Please try again later.");
+      stop(state.status === "missing" ? "Service data could not be loaded" : "No services are available yet", state.status === "missing" ? esc(state.apiError && state.apiError.message || "Please try again later.") : "Please try again later.", state.status === "missing");
       return;
     }
     if (!id) { stop("No service selected", "Choose a service from the list to see its details."); return; }
@@ -524,6 +555,8 @@
     var form = $("#contact-form");
     if (!form) return;
     var sel = $("#c-service");
+    $("#contact-data-status").innerHTML = statusNotice(state) + invalidNotice(state);
+    sel.disabled = !state.valid.length;
     state.valid.forEach(function (s) {
       var o = document.createElement("option");
       o.value = s.service_id;
@@ -576,6 +609,7 @@
     $("#form-again").addEventListener("click", function () {
       form.reset(); form.hidden = false; $("#form-success").hidden = true; $("#c-name").focus();
     });
+    form.hidden = false;
   }
 
   /* Reused by the booking form and the standalone validation tests. */
@@ -598,7 +632,7 @@
     if (id === "b-email" && (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))) return "Enter a valid fictional email, for example alex@example.com.";
     return "";
   }
-  /* BOOKING: local simulation only; no persistence or network submission. */
+  /* BOOKING: asynchronous local mock API; no real reservations or personal data transmission. */
   function initBooking(state) {
     var form = $("#booking-form"), summary = $("#booking-errors"), success = $("#booking-success");
     if (!form) return;
@@ -666,20 +700,87 @@
       var w = document.createElement("p"); w.className="notice notice-warn"; w.setAttribute("role","status"); w.textContent="The requested service is unavailable. Please choose another service from the list."; $("#booking-data-status").appendChild(w);
     }
     fillSlots(); refresh(); form.hidden = false;
-    form.addEventListener("submit", function(e) {
-      e.preventDefault(); attempted = true;
+    var submitting = false, receipt = null;
+    var submitButton = $(".booking-submit", form);
+    var apiStatus = $("#booking-api-status"), apiError = $("#booking-api-error");
+    var receiptButton = $("#receipt-check"), receiptStatus = $("#receipt-status");
+    function clearRequestNotice() {
+      apiStatus.hidden = true; apiStatus.textContent = "";
+      apiError.hidden = true; apiError.textContent = "";
+    }
+    function bookingPhase(phase) {
+      submitting = phase === "loading";
+      form.setAttribute("data-booking-state", phase);
+      // Prevent a second click and edits while the request is pending.
+      ids.forEach(function(id) { document.getElementById(id).disabled = submitting; });
+      submitButton.disabled = submitting;
+      submitButton.setAttribute("aria-busy", String(submitting));
+      $("#booking-submit-label").textContent = submitting ? "Confirming booking…" : (phase === "error" ? "Retry demo booking" : "Confirm demo booking");
+      apiStatus.hidden = !submitting;
+      apiStatus.innerHTML = submitting ? loadingMarkup("Submitting booking to the mock API…", true) : "";
+    }
+    function showBookingError(error) {
+      apiError.replaceChildren();
+      var heading = document.createElement("h2");
+      heading.textContent = "Booking could not be confirmed";
+      var message = document.createElement("p");
+      message.textContent = error.message || "Something went wrong. Please try again.";
+      apiError.appendChild(heading); apiError.appendChild(message);
+      var fields = { service_id: "b-service", booking_date: "b-date", available_slot: "b-slot" };
+      Object.keys(fields).forEach(function(key) {
+        if (!error.fields || !error.fields[key]) return;
+        var id = fields[key], field = document.getElementById(id), err = document.getElementById(id + "-err");
+        err.textContent = error.fields[key]; err.hidden = false; field.setAttribute("aria-invalid","true");
+      });
+      apiError.hidden = false;
+      apiError.focus();
+    }
+    bookingPhase("idle");
+    form.addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (submitting) return;
+      clearRequestNotice();
+      attempted = true;
       if (!validate(true)) return;
       var s = selected();
-      $("#booking-confirmation").textContent = s.name + " (" + s.service_id + ") · " + date.value + " at " + slot.value + " · " + s.duration_min + " min · price " + s.price + ".";
-      // Remove contact values immediately. No real booking is made.
-      $("#b-name").value = ""; $("#b-email").value = "";
-      form.hidden = true; success.hidden = false; success.focus();
+      var values = { service_id: s.service_id, booking_date: date.value, available_slot: slot.value };
+      try {
+        receipt = await window.ServoraAPI.withState(function() {
+          return getAPI().createBooking(values, { simulate: params().get("booking") || "" });
+        }, bookingPhase);
+        var b = receipt;
+        $("#booking-confirmation").textContent = b.name + " (" + b.service_id + ") · " + b.booking_date + " at " + b.available_slot + " · " + b.duration_min + " min · price " + b.price + ".";
+        $("#booking-reference").textContent = b.booking_id;
+        // Personal contact values are never included in the request and are cleared now.
+        $("#b-name").value = ""; $("#b-email").value = "";
+        receiptStatus.hidden = true; receiptStatus.textContent = "";
+        form.hidden = true; success.hidden = false; success.focus();
+      } catch (error) {
+        bookingPhase("error");
+        showBookingError(error);
+      }
+    });
+    receiptButton.addEventListener("click", async function() {
+      if (!receipt || receiptButton.disabled) return;
+      var checking = receipt;
+      receiptButton.disabled = true; receiptStatus.hidden = false;
+      receiptStatus.textContent = "Checking demo receipt…";
+      try {
+        var saved = await getAPI().getBooking(checking.booking_id);
+        if (receipt !== checking) return;
+        receiptStatus.textContent = "Receipt verified by the API: " + saved.status + " · " + saved.booking_date + " at " + saved.available_slot + ".";
+      } catch (error) {
+        if (receipt === checking) receiptStatus.textContent = error.message || "Receipt could not be retrieved. Try again.";
+      } finally { if (receipt === checking) receiptButton.disabled = false; }
     });
     $("#booking-again").addEventListener("click", function() {
-      attempted = false; form.reset(); date.min = localDate(new Date()); fillSlots();
+      attempted = false; receipt = null; receiptButton.disabled = false; form.reset(); date.min = localDate(new Date()); fillSlots();
       ids.forEach(function(id) { document.getElementById(id).removeAttribute("aria-invalid"); var err = document.getElementById(id+"-err"); err.hidden=true; err.textContent=""; });
+      clearRequestNotice(); bookingPhase("idle");
+      receiptStatus.hidden = true; receiptStatus.textContent = "";
       summary.hidden = true; success.hidden = true; form.hidden = false; refresh(); service.focus();
     });
+
   }
 
   /* ------------------------------------------------------------------ *
@@ -688,9 +789,25 @@
   document.addEventListener("DOMContentLoaded", function () {
     initChrome();
     var page = document.body.getAttribute("data-page");
-    loadData().then(function (res) {
-      testBanner(res.dataset);
+    testBanner(params().get("dataset"));
+    document.addEventListener("click", function(e) {
+      if (e.target.closest && e.target.closest("[data-api-retry]")) location.reload();
+    });
+    var demo = $("#api-demo-controls");
+    if (demo) {
+      // Keep the selected service reference when toggling booking demo cases.
+      $all("a", demo).forEach(function(link) {
+        var dest = new URL(link.href);
+        var current = params();
+        if (page === "booking" && current.get("id")) dest.searchParams.set("id", current.get("id"));
+        link.href = dest.href;
+        if (dest.pathname === location.pathname && dest.searchParams.toString() === current.toString()) link.setAttribute("aria-current", "page");
+      });
+      if (params().get("api") || params().get("dataset") || params().get("booking")) demo.open = true;
+    }
+    loadData(page).then(function (res) {
       var state = processData(res.raw);
+      state.apiError = res.apiError;
       if (page === "home") initHome(state);
       else if (page === "services") initServices(state);
       else if (page === "details") initDetails(state);

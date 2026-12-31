@@ -466,7 +466,6 @@
     if (first) { try { sessionStorage.setItem("servora-seen", "1"); } catch (e) { /* ignore */ } }
     if (!covered) { begin(); return; }
 
-    var dataReady = root.getAttribute("data-ready") === "true";
     var fontsReady = false;
     var done = false;
     function go() {
@@ -476,9 +475,9 @@
       setTimeout(begin, first ? 380 : 260);
       setTimeout(function () { root.classList.remove("is-intro", "is-entering", "is-revealed"); }, 1100);
     }
-    function check() { if (dataReady && fontsReady) go(); }
-    doc.addEventListener("servora:ready", function () { dataReady = true; check(); });
-    // Wait only for what the page genuinely needs: its data and (at most 1 s) its web fonts.
+    function check() { if (fontsReady) go(); }
+    // Reveal the page independently of the API so its inline loading states remain visible.
+    // Wait at most one second for fonts.
     if (doc.fonts && doc.fonts.ready) {
       var cap = new Promise(function (r) { setTimeout(r, 1000); });
       Promise.race([doc.fonts.ready, cap]).then(function () { fontsReady = true; check(); });
