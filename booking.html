@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a service – Servora</title>
+  <meta name="description" content="Choose a service and validate a simulated booking.">
+  <meta name="theme-color" content="#14243A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314243A'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23E87C68'/%3E%3Cpath d='M9 23h14' stroke='%23FAF6EF' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+(function(){var d=document.documentElement;d.classList.add("js");var rm=false;
+try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+if(!rm){d.classList.add("fx");
+try{if(sessionStorage.getItem("servora-leaving")){d.classList.add("is-entering");sessionStorage.removeItem("servora-leaving")}
+else if(!sessionStorage.getItem("servora-seen")){d.classList.add("is-intro")}}catch(e){}
+setTimeout(function(){if(!window.__servoraFx){d.classList.remove("fx","is-intro","is-entering")}},4500)}})();
+</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/booking.css">
+</head>
+<body data-page="booking">
+  <div class="curtain" aria-hidden="true"><span class="curtain-logo">servora<span>.</span></span><span class="curtain-bar"></span></div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="Servora, home">servora<span>.</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
+      <nav aria-label="Main">
+        <ul class="nav-list" id="site-nav">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="booking.html" aria-current="page">Book a service</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="nav-cta"><a href="contact.html">Contact us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-hero grain">
+      <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span></div>
+      <div class="wrap">
+        <div class="page-head">
+          <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li aria-current="page">Booking</li></ol></nav>
+          <h1 data-split>Make time for <em>what matters.</em></h1>
+          <p class="lede">Choose a service and its available time. This is a simulated booking; use fictional details only.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap booking-grid">
+      <div>
+        <div id="booking-data-status"></div>
+        <noscript><div class="notice notice-warn">The booking form requires JavaScript. <a href="services.html">Browse services</a>.</div></noscript>
+        <div class="form-card">
+          <h2>Booking details</h2>
+          <p class="booking-intro">All fields are required.</p>
+          <div id="booking-errors" class="notice notice-error" role="alert" tabindex="-1" hidden></div>
+          <form id="booking-form" novalidate hidden autocomplete="off">
+            <div class="field"><label for="b-service">Service</label>
+              <select id="b-service" aria-describedby="b-service-err" required><option value="">Choose a service</option></select>
+              <p class="error" id="b-service-err" hidden></p>
+            </div>
+            <div class="booking-row">
+              <div class="field"><label for="b-date">Booking date</label>
+                <input id="b-date" type="date" aria-describedby="b-date-err" required>
+                <p class="error" id="b-date-err" hidden></p>
+              </div>
+              <div class="field"><label for="b-slot">Available time (local)</label>
+                <select id="b-slot" aria-describedby="b-slot-err" required><option value="">Choose a time</option></select>
+                <p class="error" id="b-slot-err" hidden></p>
+              </div>
+            </div>
+            <hr class="booking-rule">
+            <div class="field"><label for="b-name">Fictional name</label>
+              <input id="b-name" type="text" maxlength="80" placeholder="Alex Sample" aria-describedby="b-name-err" required>
+              <p class="error" id="b-name-err" hidden></p>
+            </div>
+            <div class="field"><label for="b-email">Fictional email</label>
+              <input id="b-email" type="email" maxlength="254" placeholder="alex@example.com" aria-describedby="b-email-err" required>
+              <p class="error" id="b-email-err" hidden></p>
+            </div>
+            <button class="btn btn-primary booking-submit" type="submit">Confirm demo booking <span class="arrow" aria-hidden="true">&rarr;</span></button>
+          </form>
+          <div id="booking-success" class="notice notice-ok" role="status" tabindex="-1" hidden>
+            <h2>Demo booking confirmed.</h2>
+            <p id="booking-confirmation"></p>
+            <p>No reservation, payment, email or personal information has been sent or saved.</p>
+            <button class="btn btn-ghost btn-sm" id="booking-again" type="button">Book another service</button>
+          </div>
+        </div>
+      </div>
+      <aside class="panel booking-summary" aria-labelledby="booking-summary-title">
+        <h2 id="booking-summary-title">Your booking</h2>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="booking-service-name" class="slot-big">Choose a service</p>
+          <p id="booking-service-id">No service selected</p>
+          <dl class="booking-facts">
+            <div><dt>Duration</dt><dd id="booking-duration">—</dd></div>
+            <div><dt>Booking date</dt><dd id="booking-date">—</dd></div>
+            <div><dt>Available slot</dt><dd id="booking-slot">—</dd></div>
+            <div class="booking-total"><dt>Price</dt><dd id="booking-price">—</dd></div>
+          </dl>
+        </div>
+        <small>Price is a fictional practice value; currency is unspecified. Each service has one supplied time slot. Dates are simulated, not live availability.</small>
+        <a href="services.html" class="btn btn-ghost">Browse services</a>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer on-dark grain">
+    <div class="bg-shapes" aria-hidden="true"><span class="shape ring s1"></span><span class="shape fill s2"></span></div>
+    <div class="wrap">
+      <div class="footer-cta">
+        <p data-reveal>Got a question about a <em>service?</em></p>
+        <a class="btn btn-primary" href="contact.html">Contact us <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">servora<span>.</span></p>
+          <p>Everyday life, simplified. Browse services, compare lengths and prices, and find a time that works for you.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">All services</a></li>
+            <li><a href="booking.html">Book a service</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Service types</h2>
+          <ul>
+            <li><a href="services.html?type=Sample%20A">Sample A</a></li>
+            <li><a href="services.html?type=Sample%20B">Sample B</a></li>
+            <li><a href="services.html?type=Sample%20C">Sample C</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Servora is a fictional brand created for a web development internship practice task. All services, prices and times are synthetic sample data; no real bookings or payments are possible.</p>
+        <button class="to-top" type="button">Back to top <span aria-hidden="true">&uarr;</span></button>
+      </div>
+    </div>
+    <p class="footer-word" aria-hidden="true">servora<span>.</span></p>
+  </footer>
+  <script src="data/services.js"></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/effects.js" defer></script>
+</body>
+</html>

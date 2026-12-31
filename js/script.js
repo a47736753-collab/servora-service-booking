@@ -201,7 +201,8 @@
       '<dl class="card-facts"><div><dt>Duration</dt><dd class="dur">' + ringSVG(s.duration_min) + s.duration_min + ' min</dd></div>' +
       '<div><dt>Price</dt><dd class="price">' + s.price + "</dd></div></dl>" +
       '<a class="card-link" href="service-details.html?id=' + encodeURIComponent(s.service_id) + '">View details' +
-      '<span class="visually-hidden"> for ' + esc(s.name) + ", " + esc(s.service_id) + '</span> <span class="arrow" aria-hidden="true">\u2192</span></a></article>';
+      '<span class="visually-hidden"> for ' + esc(s.name) + ", " + esc(s.service_id) + '</span> <span class="arrow" aria-hidden="true">\u2192</span></a>' +
+      '<a class="card-book" href="booking.html?id=' + encodeURIComponent(s.service_id) + '">Book now<span class="visually-hidden"> for ' + esc(s.name) + ', ' + esc(s.service_id) + '</span></a></article>';
   }
 
   /* ------------------------------------------------------------------ *
@@ -504,9 +505,9 @@
       '<div class="fact"><dt>Price</dt><dd>' + s.price + "<small>" + diff(s.price, avgPrice, "") + ". Currency is not specified in the supplied data.</small></dd></div>" +
       '<div class="fact"><dt>Available slot</dt><dd>' + esc(s.available_slot) + "<small>One slot is listed for this service.</small></dd></div>" +
       '<div class="fact"><dt>Service type</dt><dd>' + esc(s.name) + "<small>" + group.length + " services of this type</small></dd></div></dl>" +
-      '<h2>What to expect</h2><p>This is a practice listing built from the supplied dataset. It shows the duration, price and next available slot exactly as provided; there is no live booking in this prototype.</p></div>' +
+      '<h2>What to expect</h2><p>This is a practice listing built from the supplied dataset. It shows the duration, price and next available slot exactly as provided; you can try a simulated booking without reserving anything.</p></div>' +
       '<aside class="panel" aria-labelledby="panel-title">' + clockSVG(s.available_slot) + '<h2 id="panel-title">Next available time</h2><p class="slot-big">' + esc(s.available_slot) + "</p>" +
-      "<p>" + fmtDuration(s.duration_min) + " \u00b7 price " + s.price + '</p><a class="btn btn-primary" href="contact.html?service=' + encodeURIComponent(s.service_id) + '">Ask about this service <span class="arrow" aria-hidden="true">\u2192</span></a>' +
+      "<p>" + fmtDuration(s.duration_min) + " \u00b7 price " + s.price + '</p><a class="btn btn-primary" href="booking.html?id=' + encodeURIComponent(s.service_id) + '">Book this service <span class="arrow" aria-hidden="true">\u2192</span></a><a class="btn btn-ghost" href="contact.html?service=' + encodeURIComponent(s.service_id) + '">Ask about this service <span class="arrow" aria-hidden="true">\u2192</span></a>' +
       "<small>Demonstration only: nothing is reserved or charged.</small></aside></div>" +
       (related.length ? '<section class="related" aria-labelledby="related-title"><h2 id="related-title">More ' + esc(s.name) + '</h2><ul class="card-grid">' +
         related.map(function (x, i) { return liCard(x, i); }).join("") + "</ul></section>" : "");
@@ -577,6 +578,110 @@
     });
   }
 
+  /* Reused by the booking form and the standalone validation tests. */
+  function validateBookingField(id, value, service, date, now, badDate) {
+    var v = String(value || "").trim();
+    var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    if (id === "b-service") return service && service.service_id === v ? "" : "Choose a service from the list.";
+    if (id === "b-date") {
+      if (badDate || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return "Choose a valid booking date.";
+      var parsed = new Date(v + "T00:00:00Z");
+      if (isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10) !== v) return "Choose a valid booking date.";
+      if (v < today) return "Choose today or a future date.";
+    }
+    if (id === "b-slot") {
+      if (!service) return "Choose a service first, then its available time.";
+      if (v !== service.available_slot) return "Choose the available time for this service (" + service.available_slot + ").";
+      if (date === today && v <= String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0")) return "This time has passed today. Choose a future date.";
+    }
+    if (id === "b-name" && (v.length < 2 || v.length > 80)) return "Enter a fictional name with 2–80 characters.";
+    if (id === "b-email" && (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))) return "Enter a valid fictional email, for example alex@example.com.";
+    return "";
+  }
+  /* BOOKING: local simulation only; no persistence or network submission. */
+  function initBooking(state) {
+    var form = $("#booking-form"), summary = $("#booking-errors"), success = $("#booking-success");
+    if (!form) return;
+    $("#booking-data-status").innerHTML = statusNotice(state) + invalidNotice(state);
+    if (!state.valid.length) return;
+    var service = $("#b-service"), slot = $("#b-slot"), date = $("#b-date");
+    var ids = ["b-service", "b-date", "b-slot", "b-name", "b-email"];
+    var attempted = false;
+    function localDate(now) {
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+    function selected() { return state.valid.find(function (s) { return s.service_id === service.value; }); }
+    function option(value, label) {
+      var o = document.createElement("option"); o.value = value; o.textContent = label; return o;
+    }
+    state.valid.forEach(function (s) { service.appendChild(option(s.service_id, s.name + " · " + s.service_id)); });
+    date.min = localDate(new Date());
+    function fillSlots() {
+      slot.replaceChildren(option("", "Choose a time"));
+      var s = selected();
+      if (s) slot.appendChild(option(s.available_slot, s.available_slot));
+    }
+    function refresh() {
+      var s = selected();
+      $("#booking-service-name").textContent = s ? s.name : "Choose a service";
+      $("#booking-service-id").textContent = s ? s.service_id : "No service selected";
+      $("#booking-duration").textContent = s ? s.duration_min + " min" : "—";
+      $("#booking-price").textContent = s ? String(s.price) : "—";
+      $("#booking-date").textContent = date.value || "—";
+      $("#booking-slot").textContent = s ? s.available_slot : "—";
+    }
+    function check(id) {
+      var field = document.getElementById(id);
+      return validateBookingField(id, field.value, selected(), date.value, new Date(), date.validity.badInput);
+    }
+    function validate(focus) {
+      var errors = [];
+      ids.forEach(function(id) {
+        var field = document.getElementById(id), err = document.getElementById(id + "-err"), message = check(id);
+        err.textContent = message; err.hidden = !message;
+        if (message) { field.setAttribute("aria-invalid","true"); errors.push({id:id,message:message}); }
+        else field.removeAttribute("aria-invalid");
+      });
+      summary.hidden = !errors.length;
+      summary.replaceChildren();
+      if (errors.length) {
+        var heading = document.createElement("h2"); heading.textContent="Please fix " + errors.length + (errors.length === 1 ? " problem" : " problems"); summary.appendChild(heading);
+        var ul = document.createElement("ul");
+        errors.forEach(function(e) {
+          var li = document.createElement("li"), link = document.createElement("a");
+          link.href = "#" + e.id; link.textContent = e.message;
+          link.addEventListener("click",function(ev) { ev.preventDefault(); document.getElementById(e.id).focus(); });
+          li.appendChild(link); ul.appendChild(li);
+        });
+        summary.appendChild(ul); if (focus) summary.focus();
+      }
+      return errors.length === 0;
+    }
+    function changed() { refresh(); if (attempted) validate(false); }
+    service.addEventListener("change", function() { fillSlots(); changed(); });
+    [date, slot, $("#b-name"), $("#b-email")].forEach(function(field) { field.addEventListener("input", changed); field.addEventListener("change", changed); });
+    var pre = params().get("id");
+    if (pre && state.valid.some(function(s) { return s.service_id === pre; })) service.value = pre;
+    else if (pre) {
+      var w = document.createElement("p"); w.className="notice notice-warn"; w.setAttribute("role","status"); w.textContent="The requested service is unavailable. Please choose another service from the list."; $("#booking-data-status").appendChild(w);
+    }
+    fillSlots(); refresh(); form.hidden = false;
+    form.addEventListener("submit", function(e) {
+      e.preventDefault(); attempted = true;
+      if (!validate(true)) return;
+      var s = selected();
+      $("#booking-confirmation").textContent = s.name + " (" + s.service_id + ") · " + date.value + " at " + slot.value + " · " + s.duration_min + " min · price " + s.price + ".";
+      // Remove contact values immediately. No real booking is made.
+      $("#b-name").value = ""; $("#b-email").value = "";
+      form.hidden = true; success.hidden = false; success.focus();
+    });
+    $("#booking-again").addEventListener("click", function() {
+      attempted = false; form.reset(); date.min = localDate(new Date()); fillSlots();
+      ids.forEach(function(id) { document.getElementById(id).removeAttribute("aria-invalid"); var err = document.getElementById(id+"-err"); err.hidden=true; err.textContent=""; });
+      summary.hidden = true; success.hidden = true; form.hidden = false; refresh(); service.focus();
+    });
+  }
+
   /* ------------------------------------------------------------------ *
    * Boot
    * ------------------------------------------------------------------ */
@@ -590,6 +695,7 @@
       else if (page === "services") initServices(state);
       else if (page === "details") initDetails(state);
       else if (page === "contact") initContact(state);
+      else if (page === "booking") initBooking(state);
       document.documentElement.setAttribute("data-ready", "true");
       try { document.dispatchEvent(new CustomEvent("servora:ready")); } catch (e) { /* ignore */ }
       // exposed for the automated validation script (tests/run_validation.py)
@@ -598,4 +704,5 @@
   });
 
   window.ServoraValidate = validateRecord;
+  window.ServoraBookingValidate = validateBookingField;
 })();

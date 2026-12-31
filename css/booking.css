@@ -1,0 +1,18 @@
+.booking-grid {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(1.4rem,4vw,3rem);align-items:start;padding-block:clamp(2rem,4vw,3rem) 4rem}
+.booking-grid > * {min-width:0}
+.booking-intro {color:var(--slate);margin-bottom:1.5rem}
+.booking-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.booking-row input[type=date] {width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:8px;padding:.65rem .8rem;background:var(--white);color:var(--navy);font:inherit}
+.booking-row input[aria-invalid=true] {border:2px solid #a31d14}
+.booking-rule {border:0;border-top:1px solid var(--line);margin:1rem 0 1.5rem}
+.booking-submit {width:100%}
+.booking-summary .slot-big {font-size:clamp(1.9rem,4vw,2.8rem);overflow-wrap:anywhere}
+.booking-facts {margin:1.6rem 0 0}
+.booking-facts div {display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-top:1px solid rgba(255,255,255,.2);padding:.8rem 0}
+.booking-facts dt {color:var(--on-navy-muted)}
+.booking-facts dd {margin:0;text-align:right;font-weight:600}
+.booking-facts .booking-total dd {font:600 2rem var(--font-display);color:var(--coral)}
+.booking-summary .btn-ghost {color:var(--white);border-color:var(--on-navy-muted);margin-top:1.6rem}
+.booking-summary .btn-ghost:hover {color:var(--navy);background:var(--cream)}
+@media(max-width:860px){.booking-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.booking-row{grid-template-columns:1fr;gap:0}.booking-grid .form-card{padding:1.15rem}}

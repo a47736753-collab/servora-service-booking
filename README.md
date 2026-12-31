@@ -1,3 +1,61 @@
+# Servora — Task 02: Implement booking form
+
+This version extends the approved Task 01 website (original commit `76b503f`) with a functional, responsive **simulated booking form**. Existing pages, styles, animations and contact form are retained.
+
+## Run
+
+Open `index.html` in a browser or start a local server:
+
+```sh
+python -m http.server 8000
+```
+
+Visit `http://localhost:8000/booking.html` or select Book now from a service card. No dependencies or backend are needed to use the site.
+
+## Task 02 workflow and deliverables
+
+- `data/task2-original/` contains the seven supplied Task 02 inputs and instructions, preserved unmodified.
+- I compared the Task 02 CSV and JSON with the Task 01 inputs: all 24 records and five fields match. CSV line endings may differ. No field values are changed.
+- Existing `scripts/build_data.py` generates `data/services.js` from the equivalent original Task 01 CSV. Rebuild with `python scripts/build_data.py`.
+- `booking.html`, `css/booking.css`, and `js/script.js` provide the new form, service selection, summary, inline errors, error summary, and confirmation. The shared navigation and cards connect to the new page.
+- `validation/task2/validation-results.csv` records expected and observed outcomes using the supplied template's six columns; `logic-test-log.txt` is the observed evidence.
+- `tests/booking_logic_tests.js` exercises the actual form's validation function in Node.js.
+- `tests/booking_tests.py` contains full browser tests for the UI, navigation, accessibility, responsive widths, and screenshot evidence. These have **not been run successfully in the current environment**, which lacks an accessible Chromium executable. Do not interpret historical Task 01 logs as current Task 02 browser evidence.
+
+## Validation rules and decisions
+
+| Field | Rule |
+|---|---|
+| Service | Must be one of the supplied valid service IDs; each ID is unique. |
+| Date | Valid calendar date, today or later, in the user's local calendar. |
+| Time | Must match the selected service's single supplied slot; today's elapsed slots are rejected. |
+| Fictional name | Required, 2–80 trimmed characters. |
+| Fictional email | Required, syntactically plausible, maximum 254 characters. |
+
+Prices remain numbers without invented currency; durations are minutes, time uses 24-hour local format. The supplied dataset does not include dates, so the same listed slot is treated as simulated availability on every allowed date. Name, email and dates are added synthetic fields. The demo does not reserve a service, check real availability, process payments, send emails, save contact data or verify identities. Form contents are not transmitted; contact fields are cleared after confirmation. No real personal data should be entered.
+
+## Reproduce validation
+
+```sh
+node tests/booking_logic_tests.js
+```
+
+Observed result: **11/11 logic tests passed**. This is not an end-to-end browser test. Static checks also found no duplicate HTML IDs or broken relative page links. For browser evidence, use:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/booking_tests.py
+```
+
+If using a separately installed browser, set the `CHROME_PATH` environment variable to its executable. The browser script writes separate `browser-validation-results.csv`, `browser-test-log.txt`, and screenshots under `validation/task2/evidence/`. Browser tests and the original Task 01 regression suite must be run locally before claiming that the UI is fully verified. Existing Task 01 evidence remains unchanged.
+
+## Original Task 01 README (historical baseline)
+
+The following original README describes the approved baseline, not the current Task 02 functionality. In particular, references to no booking and test results describe the previous version only.
+
+---
+
 # Servora - responsive, accessible, interactive service pages (v2)
 
 Web Development Internship, Task 01: *Build responsive pages - create accessible service pages from supplied data.*

@@ -2287,3 +2287,9 @@ input[type="range"]::-moz-range-thumb {
     gap: 1rem;
   }
 }
+
+/* Task 02: second action on service cards, above the stretched details link. */
+.card-book {position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:.25rem .8rem;border:1px solid var(--line);border-radius:8px;color:var(--navy);font-weight:700;text-decoration:none;margin-top:.25rem}
+.card-book:hover,.card-book:focus-visible {background:var(--cream-deep);text-decoration:underline}
+.panel .btn-ghost {color:var(--white);border-color:var(--on-navy-muted)}
+.panel .btn-ghost:hover {background:var(--cream);color:var(--navy)}
